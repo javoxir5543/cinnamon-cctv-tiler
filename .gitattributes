@@ -1,0 +1,8 @@
+# Keep shell scripts LF even on Windows checkouts, so install.sh stays runnable.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.po   text eol=lf
+*.pot  text eol=lf
+# Binary assets must not be line-ending mangled.
+*.png  binary
+*.mo   binary

@@ -1,0 +1,109 @@
+# English translation for Cinnamon CCTV Tiler.
+# English needs no real translation: the msgids in main.py are the English text.
+# This catalogue exists so `LANG=en_US.UTF-8` resolves to a real, explicit
+# English catalogue instead of silently falling back to the source strings.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 22:24+0300\n"
+"PO-Revision-Date: 2026-12-08 22:24+0300\n"
+"Last-Translator: Cinnamon CCTV Tiler\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "CCTV Window Manager"
+msgstr "CCTV Window Manager"
+
+msgid "Window class"
+msgstr "Window class"
+
+msgid "Title contains"
+msgstr "Title contains"
+
+msgid "Application id"
+msgstr "Application id"
+
+msgid "CCTV-style window layout powered by greenTile"
+msgstr "CCTV-style window layout powered by greenTile"
+
+msgid "Automatic tiling"
+msgstr "Automatic tiling"
+
+msgid "Layout (preset)"
+msgstr "Layout (preset)"
+
+msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
+msgstr "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
+
+msgid "Never tile"
+msgstr "Never tile"
+
+msgid "These windows are never placed by greenTile."
+msgstr "These windows are never placed by greenTile."
+
+msgid "Match method"
+msgstr "Match method"
+
+msgid "for example: firefox, nemo, xterm"
+msgstr "for example: firefox, nemo, xterm"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "The list is empty — every window is tiled."
+msgstr "The list is empty — every window is tiled."
+
+msgid ""
+"<b>greenTile settings not found.</b>\n"
+"The extension may not be installed."
+msgstr ""
+"<b>greenTile settings not found.</b>\n"
+"The extension may not be installed."
+
+msgid "On — windows are placed automatically"
+msgstr "On — windows are placed automatically"
+
+msgid "Off — place windows by hand"
+msgstr "Off — place windows by hand"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "Error: %s"
+msgstr "Error: %s"
+
+msgid "Enabled"
+msgstr "Enabled"
+
+msgid "Disabled"
+msgstr "Disabled"
+
+msgid "Automatic tiling enabled"
+msgstr "Automatic tiling enabled"
+
+msgid "Automatic tiling disabled"
+msgstr "Automatic tiling disabled"
+
+msgid "Layout: %s"
+msgstr "Layout: %s"
+
+msgid "Layout selected: %s"
+msgstr "Layout selected: %s"
+
+msgid "Enter some text."
+msgstr "Enter some text."
+
+msgid "That entry is already in the list."
+msgstr "That entry is already in the list."
+
+msgid "Added: %s"
+msgstr "Added: %s"
+
+msgid "Removed: %s"
+msgstr "Removed: %s"

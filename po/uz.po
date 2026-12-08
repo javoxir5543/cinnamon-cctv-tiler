@@ -1,0 +1,107 @@
+# Uzbek translation for Cinnamon CCTV Tiler.
+# The msgids in main.py are English; these are the original Uzbek strings.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 22:24+0300\n"
+"PO-Revision-Date: 2026-12-08 22:24+0300\n"
+"Last-Translator: Cinnamon CCTV Tiler\n"
+"Language-Team: Uzbek\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "CCTV Window Manager"
+msgstr "CCTV Oyna Boshqaruvi"
+
+msgid "Window class"
+msgstr "Oyna klassi"
+
+msgid "Title contains"
+msgstr "Sarlavhada"
+
+msgid "Application id"
+msgstr "Ilova ID"
+
+msgid "CCTV-style window layout powered by greenTile"
+msgstr "greenTile asosida — CCTV uslubidagi oyna tartibi"
+
+msgid "Automatic tiling"
+msgstr "Avtomatik yopishtirish"
+
+msgid "Layout (preset)"
+msgstr "Tartib (preset)"
+
+msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
+msgstr "Preset oyna soniga qarab avtomatik tanlanadi (2, 3, 5, 7, 9 …)."
+
+msgid "Never tile"
+msgstr "Tegmaslik kerak"
+
+msgid "These windows are never placed by greenTile."
+msgstr "Bu oynalar greenTile tomonidan joylashtirilmaydi."
+
+msgid "Match method"
+msgstr "Taqqoslash usuli"
+
+msgid "for example: firefox, nemo, xterm"
+msgstr "masalan: firefox, nemo, xterm"
+
+msgid "Add"
+msgstr "Qo'shish"
+
+msgid "The list is empty — every window is tiled."
+msgstr "Ro'yxat bo'sh — hamma oynalar joylashtiriladi."
+
+msgid ""
+"<b>greenTile settings not found.</b>\n"
+"The extension may not be installed."
+msgstr ""
+"<b>greenTile sozlamalari topilmadi.</b>\n"
+"Kengaytma o'rnatilmagan bo'lishi mumkin."
+
+msgid "On — windows are placed automatically"
+msgstr "Yoniq — oynalar avtomatik joylashtiriladi"
+
+msgid "Off — place windows by hand"
+msgstr "O'chirilgan — oynalar qo'lda boshqariladi"
+
+msgid "Remove"
+msgstr "O'chirish"
+
+msgid "Error: %s"
+msgstr "Xatolik: %s"
+
+msgid "Enabled"
+msgstr "Yoqildi"
+
+msgid "Disabled"
+msgstr "O'chirildi"
+
+msgid "Automatic tiling enabled"
+msgstr "Avtomatik yopishtirish yoqildi"
+
+msgid "Automatic tiling disabled"
+msgstr "Avtomatik yopishtirish o'chirildi"
+
+msgid "Layout: %s"
+msgstr "Tartib: %s"
+
+msgid "Layout selected: %s"
+msgstr "Tartib tanlandi: %s"
+
+msgid "Enter some text."
+msgstr "Matn kiriting."
+
+msgid "That entry is already in the list."
+msgstr "Bu yozuv allaqachon ro'yxatda."
+
+msgid "Added: %s"
+msgstr "Qo'shildi: %s"
+
+msgid "Removed: %s"
+msgstr "O'chirildi: %s"

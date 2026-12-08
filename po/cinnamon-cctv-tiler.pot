@@ -1,0 +1,141 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Cinnamon CCTV Tiler package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 22:24+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: main.py:106
+msgid "CCTV Window Manager"
+msgstr ""
+
+#: main.py:110
+msgid "Window class"
+msgstr ""
+
+#: main.py:111
+msgid "Title contains"
+msgstr ""
+
+#: main.py:112
+msgid "Application id"
+msgstr ""
+
+#: main.py:329
+msgid "CCTV-style window layout powered by greenTile"
+msgstr ""
+
+#: main.py:359
+msgid "Automatic tiling"
+msgstr ""
+
+#: main.py:379
+msgid "Layout (preset)"
+msgstr ""
+
+#: main.py:386
+msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
+msgstr ""
+
+#: main.py:400
+msgid "Never tile"
+msgstr ""
+
+#: main.py:403
+msgid "These windows are never placed by greenTile."
+msgstr ""
+
+#: main.py:413
+msgid "Match method"
+msgstr ""
+
+#: main.py:415
+msgid "for example: firefox, nemo, xterm"
+msgstr ""
+
+#: main.py:418
+msgid "Add"
+msgstr ""
+
+#: main.py:434
+msgid "The list is empty — every window is tiled."
+msgstr ""
+
+#: main.py:458
+msgid ""
+"<b>greenTile settings not found.</b>\n"
+"The extension may not be installed."
+msgstr ""
+
+#: main.py:469
+msgid "On — windows are placed automatically"
+msgstr ""
+
+#: main.py:473
+msgid "Off — place windows by hand"
+msgstr ""
+
+#: main.py:520
+msgid "Remove"
+msgstr ""
+
+#: main.py:538
+#, python-format
+msgid "Error: %s"
+msgstr ""
+
+#: main.py:543
+msgid "Enabled"
+msgstr ""
+
+#: main.py:543
+msgid "Disabled"
+msgstr ""
+
+#: main.py:544
+msgid "Automatic tiling enabled"
+msgstr ""
+
+#: main.py:545
+msgid "Automatic tiling disabled"
+msgstr ""
+
+#: main.py:559
+#, python-format
+msgid "Layout: %s"
+msgstr ""
+
+#: main.py:560
+#, python-format
+msgid "Layout selected: %s"
+msgstr ""
+
+#: main.py:565
+msgid "Enter some text."
+msgstr ""
+
+#: main.py:572
+msgid "That entry is already in the list."
+msgstr ""
+
+#: main.py:578
+#, python-format
+msgid "Added: %s"
+msgstr ""
+
+#: main.py:589
+#, python-format
+msgid "Removed: %s"
+msgstr ""

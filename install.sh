@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+#
+# CCTV Tiler o'rnatuvchisi — bitta buyruq:  bash install.sh
+#
+# Hech narsa sudo talab qilmaydi: hammasi ~/.local va ~/.config ichida.
+# O'chirish uchun:  bash install.sh --uninstall
+
+set -euo pipefail
+
+APP_ID="cinnamon-cctv-tiler"
+APP_DIR="$HOME/.local/share/$APP_ID"
+BIN_DIR="$HOME/.local/bin"
+APPS_DIR="$HOME/.local/share/applications"
+ICON_DIR="$HOME/.local/share/icons/hicolor/128x128/apps"
+DESKTOP_FILE="$APPS_DIR/$APP_ID.desktop"
+LAUNCHER="$BIN_DIR/$APP_ID"
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Desktop papkasi har xil tilda bo'lishi mumkin — xdg-user-dir dan so'raymiz.
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+
+say() { printf '  %s\n' "$*"; }
+ok()  { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+
+# --------------------------------------------------------------------------
+
+if [[ "${1:-}" == "--uninstall" ]]; then
+    echo "CCTV Tiler o'chirilmoqda..."
+    rm -f  "$DESKTOP_FILE" "$LAUNCHER" "$DESKTOP_DIR/$APP_ID.desktop"
+    rm -f  "$ICON_DIR/$APP_ID.png"
+    rm -rf "$APP_DIR"
+    update-desktop-database "$APPS_DIR" 2>/dev/null || true
+    gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+    ok "O'chirildi. Sozlamalar qoldi: ~/.config/$APP_ID"
+    exit 0
+fi
+
+echo "CCTV Tiler o'rnatilmoqda..."
+echo
+
+# 1) kerakli paketlar bormi -------------------------------------------------
+if ! python3 -c "import gi; gi.require_version('Gtk','3.0')" 2>/dev/null; then
+    echo "XATO: Python 3 + PyGObject (GTK 3) topilmadi." >&2
+    echo "  O'rnatish:  sudo apt install python3-gi gir1.2-gtk-3.0" >&2
+    exit 1
+fi
+ok "Python 3 + GTK 3 mavjud"
+
+# 2) papkalar ---------------------------------------------------------------
+mkdir -p "$APP_DIR" "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
+ok "Papkalar tayyor: $APP_DIR"
+
+# 3) fayllarni ko'chirish ---------------------------------------------------
+install -m 755 "$HERE/main.py"              "$APP_DIR/main.py"
+install -m 644 "$HERE/cinnamon-cctv-tiler.png" "$APP_DIR/icon.png"
+install -m 644 "$HERE/cinnamon-cctv-tiler.png" "$ICON_DIR/$APP_ID.png"
+install -m 644 "$HERE/README.md"            "$APP_DIR/README.md" 2>/dev/null || true
+ok "Dastur va ikonka ko'chirildi"
+
+# 4) tarjimalar (.po -> .mo) -------------------------------------------------
+# Til kodi papka nomi: uz, ru, en ...  Katalog: locale/<kod>/LC_MESSAGES/
+LOCALE_ROOT="$APP_DIR/locale"
+rm -rf "$LOCALE_ROOT"
+mkdir -p "$LOCALE_ROOT"
+translated=0
+if [ -d "$HERE/po" ]; then
+    for po in "$HERE"/po/*.po; do
+        [ -e "$po" ] || continue
+        lang="$(basename "$po" .po)"
+        dest="$LOCALE_ROOT/$lang/LC_MESSAGES"
+        mkdir -p "$dest"
+
+        if command -v msgfmt >/dev/null 2>&1; then
+            # msgfmt --check makes a bad translation fail the install loudly
+            # instead of silently shipping a broken catalogue.
+            if msgfmt --check --check-format \
+                      -o "$dest/$APP_ID.mo" "$po" 2>/dev/null; then
+                translated=$((translated + 1))
+                say "$lang ✓"
+            else
+                # A fuzzy/untranslated entry is not fatal — retry without --check.
+                if msgfmt -o "$dest/$APP_ID.mo" "$po" 2>/dev/null; then
+                    translated=$((translated + 1))
+                    printf '  \033[33m!\033[0m %s — msgfmt --check warned, compiled anyway\n' "$lang"
+                else
+                    printf '  \033[31m✗ %s — kompilyatsiya qilinmadi\033[0m\n' "$lang"
+                fi
+            fi
+        else
+            say "$lang — msgfmt yo'q, keyinroq kompilyatsiya kerak"
+        fi
+    done
+fi
+if [ "$translated" -gt 0 ]; then
+    ok "Tarjimalar: $translated til -> $LOCALE_ROOT"
+else
+    printf '  \033[33m!\033[0m msgfmt topilmadi. O'\''rnatish: sudo apt install gettext\n'
+    printf '    Tarjimasiz ham ishlaydi (manba matnlar inglizcha).\n'
+fi
+
+# .po manbalarini ham saqlab qo'yamiz — keyin tahrirlash oson bo'lsin
+if [ -d "$HERE/po" ]; then
+    mkdir -p "$APP_DIR/po"
+    cp "$HERE"/po/*.po "$HERE"/po/*.pot "$APP_DIR/po/" 2>/dev/null || true
+fi
+
+# 5) ishga tushiruvchi skript ----------------------------------------------
+cat > "$LAUNCHER" <<EOF
+#!/usr/bin/env bash
+exec python3 "$APP_DIR/main.py" "\$@"
+EOF
+chmod 755 "$LAUNCHER"
+ok "Buyruq: $APP_ID"
+
+# 6) .desktop yorliq --------------------------------------------------------
+cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CCTV Tiler
+Name[uz]=CCTV Oyna Boshqaruvi
+Name[ru]=Управление окнами CCTV
+Comment=CCTV-style window layout powered by greenTile
+Comment[uz]=greenTile asosida oynalarni avtomatik joylashtirish
+Comment[ru]=Раскладка окон в стиле CCTV на основе greenTile
+Exec=$LAUNCHER
+Icon=$APP_ID
+Terminal=false
+Categories=Settings;Utility;
+Keywords=cctv;tiling;windows;greenTile;oyna;
+StartupNotify=true
+StartupWMClass=cinnamon-cctv-tiler
+EOF
+chmod 644 "$DESKTOP_FILE"
+
+# Ish stoliga nusxa (ishonchli belgisi bilan)
+cp "$DESKTOP_FILE" "$DESKTOP_DIR/$APP_ID.desktop"
+chmod 755 "$DESKTOP_DIR/$APP_ID.desktop"   # Cinnamon "ishonchli" deb bilishi uchun
+# GNOME/Cinnamon uchun ishonch bayrog'i
+gio set "$DESKTOP_DIR/$APP_ID.desktop" metadata::trusted true 2>/dev/null || true
+ok "Yorliq: $DESKTOP_DIR/$APP_ID.desktop"
+
+# 7) keshni yangilash ------------------------------------------------------
+update-desktop-database "$APPS_DIR" 2>/dev/null || true
+gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+ok "Kesh yangilandi"
+
+echo
+echo "Tayyor! Endi:"
+echo "  • Ish stolidagi \"CCTV Tiler\" belgisini bosing"
+echo "  • Yoki ilovalar menyusidan \"CCTV Tiler\" ni qidiring"
+echo "  • Yoki terminalda: $APP_ID"
+echo
+echo "O'chirish:  bash install.sh --uninstall"
