@@ -24,6 +24,30 @@ they snap into a clean master-and-slaves grid automatically.
 
 ![Cinnamon CCTV Tiler main window](screenshots/main-window.png)
 
+The single window holds three sections stacked vertically:
+
+1. **Automatic tiling** — a labelled switch with a live status line beneath it
+   ("On — windows are placed automatically", green when on, red when off).
+2. **Layout (preset)** — a dropdown listing the available presets, with a hint
+   line explaining that layouts are picked automatically for 2–9 windows.
+3. **Never tile** — an entry row (a match-method dropdown, a text field and an
+   **Add** button) above a list of existing rules. Each rule shows its text with
+   the match method underneath, and a close button on the right to remove it.
+
+At the bottom a status line reports the result of the last action, in green for
+success and red for an error.
+
+> **Want to replace this screenshot?** Capture the window and save it as
+> `screenshots/main-window.png`:
+>
+> ```bash
+> LANG=en_US.UTF-8 cinnamon-cctv-tiler
+> ```
+>
+> Using English for the default capture keeps the README readable to everyone.
+> Additional captures can live alongside it as `main-window.ru.png` and
+> `main-window.uz.png` and be linked from the translated READMEs.
+
 ---
 
 ## What it does
@@ -296,8 +320,10 @@ cinnamon-cctv-tiler/
 │   └── uz.po
 ├── locale/                    # compiled translations (.mo, generated)
 ├── screenshots/
+├── tests/                     # test suite (plain unittest)
 ├── LICENSE
 ├── .gitignore
+├── CONTRIBUTING.md            # how to contribute
 ├── README.md                  # English version (this file)
 ├── README.ru.md               # Russian version
 └── README.uz.md               # Uzbek version
@@ -309,6 +335,11 @@ cinnamon-cctv-tiler/
 
 Built on [greenTile](https://github.com/carsteneu/greenTile) by carsteneu, itself
 a fork of [gTile](https://github.com/gTile/gTile) by shuairan.
+
+## Contributing
+
+Issues, pull requests and translations are welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

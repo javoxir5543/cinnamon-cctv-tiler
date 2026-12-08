@@ -36,4 +36,20 @@ Thumbs.db
 *.log
 /tmp/
 scratch/
+
+# Backup files.
+# main.py.bak and greenTile@carsteneu.json.bak are local snapshots only —
+# never commit them, they can leak a user's personal layout configuration.
 *.bak
+*.orig
+*.rej
+*.save
+
+# Secrets — never commit these.
+# .env files, credentials and API tokens must stay on the local machine.
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json

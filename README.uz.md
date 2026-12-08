@@ -25,6 +25,31 @@ kichiklari" ko'rinishidagi toza to'rga joylashadi.
 
 ![Cinnamon CCTV Tiler asosiy oynasi](screenshots/main-window.png)
 
+Bitta oyna uchta bo'limdan iborat (yuqoridan pastga):
+
+1. **Avtomatik yopishtirish** — izohli tugma va uning ostida holat satri
+   («Yoniq — oynalar avtomatik joylashtiriladi»: yoqilganda yashil, o'chirilganda
+   qizil).
+2. **Tartib (preset)** — mavjud presetlar ro'yxati va tartib 2–9 oyna uchun
+   avtomatik tanlanishi haqidagi izoh.
+3. **Tegmaslik kerak** — kiritish satri (taqqoslash usuli ro'yxati, matn maydoni
+   va **Qo'shish** tugmasi) va mavjud qoidalar ro'yxati. Har bir qoida o'z
+   matnini, ostida taqqoslash usulini va o'ng tomonda o'chirish tugmasini
+   ko'rsatadi.
+
+Pastda holat satri oxirgi amal natijasini bildiradi: muvaffaqiyatda yashil,
+xatoda qizil.
+
+> **Skrinshotni almashtirmoqchimisiz?** Oynani suratga oling va
+> `screenshots/main-window.png` sifatida saqlang:
+>
+> ```bash
+> LANG=uz_UZ.UTF-8 cinnamon-cctv-tiler
+> ```
+>
+> Qo'shimcha suratlarni `main-window.ru.png` va `main-window.uz.png` nomlari
+> bilan yonma-yon saqlash mumkin.
+
 ---
 
 ## Dastur nima qiladi
@@ -302,8 +327,10 @@ cinnamon-cctv-tiler/
 │   └── uz.po
 ├── locale/                    # kompilyatsiya qilingan tarjimalar (.mo, generatsiya)
 ├── screenshots/
+├── tests/                     # testlar to'plami (oddiy unittest)
 ├── LICENSE
 ├── .gitignore
+├── CONTRIBUTING.md            # hissa qo'shish qo'llanmasi
 ├── README.md                  # inglizcha versiya
 ├── README.ru.md               # ruscha versiya
 └── README.uz.md               # o'zbekcha versiya (shu fayl)
@@ -316,6 +343,11 @@ cinnamon-cctv-tiler/
 [greenTile](https://github.com/carsteneu/greenTile) asosida qurilgan (muallif
 carsteneu), u o'z navbatida shuairan'ning
 [gTile](https://github.com/gTile/gTile) loyihasining forki hisoblanadi.
+
+## Hissa qo'shish
+
+Muammolar, pull request'lar va tarjimalar mamnuniyat bilan qabul qilinadi —
+[CONTRIBUTING.md](CONTRIBUTING.md) ga qarang.
 
 ## Litsenziya
 
