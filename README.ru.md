@@ -1,0 +1,318 @@
+<div align="center">
+
+<img src="screenshots/icon.png" alt="Cinnamon CCTV Tiler" width="128" height="128">
+
+# Cinnamon CCTV Tiler
+
+**Простой графический интерфейс для раскладки окон в стиле CCTV на Linux Mint / Cinnamon.**
+
+[English](README.md) | **Русский** | [O'zbekcha](README.uz.md)
+
+Хватит вручную расставлять окна. Откройте камеры, терминалы или дашборды — и
+они автоматически выстроятся в аккуратную сетку «главное окно + вспомогательные».
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
+[![GTK 3](https://img.shields.io/badge/GTK-3.24-blue.svg)](https://www.gtk.org/)
+[![Platform](https://img.shields.io/badge/platform-Linux%20Mint%20Cinnamon-orange.svg)](#требования)
+
+</div>
+
+---
+
+## Скриншот
+
+![Главное окно Cinnamon CCTV Tiler](screenshots/main-window.png)
+
+---
+
+## Что делает программа
+
+Cinnamon CCTV Tiler — это небольшая панель управления для расширения
+[greenTile](https://github.com/carsteneu/greenTile). Всё делается из одного окна:
+
+| Раздел | Назначение |
+| --- | --- |
+| **Автоматическая раскладка** (переключатель) | Включает или выключает расширение greenTile |
+| **Раскладка (пресет)** | Выбирает активный пресет раскладки |
+| **Не размещать** | Управляет списком исключений greenTile — добавление и удаление правил |
+
+Изменения записываются прямо в файл настроек greenTile, поэтому вступают в силу
+при следующей раскладке. **Перезапуск Cinnamon не нужен.**
+
+Интерфейс автоматически подстраивается под язык системы
+(английский, русский и узбекский уже включены).
+
+---
+
+## Требования
+
+| Компонент | Версия | Примечания |
+| --- | --- | --- |
+| Linux Mint (или любой рабочий стол Cinnamon) | Cinnamon 5.6+ | Сессия X11 |
+| Python | 3.8+ | Уже установлен в Mint |
+| PyGObject (GTK 3) | 3.24+ | Уже установлен в Mint |
+| [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Нужно установить заранее** |
+| `gettext` | необязательно | Только для компиляции переводов |
+
+Проверьте наличие Python и GTK:
+
+```bash
+python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk; print('GTK OK')"
+```
+
+Если команда не сработала:
+
+```bash
+sudo apt install python3-gi gir1.2-gtk-3.0
+```
+
+### Сначала установите greenTile
+
+greenTile отсутствует в магазине Cinnamon Spices. Установите его из официального
+репозитория:
+
+```bash
+git clone https://github.com/carsteneu/greenTile.git
+cd greenTile && bash install.sh
+```
+
+Затем перезапустите Cinnamon: нажмите <kbd>Alt</kbd>+<kbd>F2</kbd>, введите `r`,
+нажмите <kbd>Enter</kbd>.
+
+---
+
+## Установка
+
+```bash
+bash install.sh
+```
+
+Это всё. Скрипт:
+
+1. Проверяет наличие Python 3 и GTK 3
+2. Копирует программу в `~/.local/share/cinnamon-cctv-tiler/`
+3. Компилирует переводы (`po/*.po` → `locale/*/LC_MESSAGES/*.mo`)
+4. Создаёт команду `cinnamon-cctv-tiler` в `~/.local/bin/`
+5. Добавляет ярлык **CCTV Tiler** в меню приложений и на рабочий стол
+
+**`sudo` не требуется** — всё остаётся в вашем домашнем каталоге.
+
+### Запуск
+
+- Нажмите значок **CCTV Tiler** на рабочем столе, или
+- Найдите **CCTV Tiler** в меню приложений, или
+- Выполните `cinnamon-cctv-tiler` в терминале
+
+### Удаление
+
+```bash
+bash install.sh --uninstall
+```
+
+Удаляются программа, ярлык и значок. Ваши настройки в
+`~/.config/cinnamon-cctv-tiler/` сохраняются — удалите эту папку, чтобы убрать и их.
+
+---
+
+## Использование
+
+### Включение и выключение раскладки
+
+Используйте переключатель **Автоматическая раскладка**. При выключении greenTile
+убирается из списка включённых расширений Cinnamon; все остальные ваши
+расширения остаются нетронутыми. При включении он возвращается.
+
+### Выбор раскладки
+
+Выберите пресет в списке **Раскладка (пресет)**. Раскладки выбираются
+**автоматически** в зависимости от числа окон на экране — переключать их вручную
+не нужно. Встроенный пресет `cctv_auto` покрывает от 2 до 9+ окон: одно главное
+окно плюс сетка вспомогательных.
+
+### Исключение приложений
+
+Некоторые окна не должны участвовать в раскладке — музыкальный плеер, плавающий
+калькулятор, видеозвонок. Добавьте их в раздел **Не размещать**. Доступны три
+способа сравнения:
+
+| Способ | Сравнивает | Пример |
+| --- | --- | --- |
+| **Класс окна** | Класс или instance окна, **точно** (без учёта регистра) | `firefox`, `nemo` |
+| **Заголовок содержит** | Подстроку в любом месте заголовка окна | `Загрузка` |
+| **Идентификатор приложения** | ID приложения или `StartupWMClass` | `firefox.desktop` |
+
+> **Внимание:** *Класс окна* — это точное совпадение, а не подстрока. Добавив
+> `nemo`, вы сопоставите класс `nemo`, но **не** `nemo-desktop` — его нужно
+> добавить отдельно.
+
+Как узнать класс окна:
+
+```bash
+xprop WM_CLASS      # затем щёлкните по окну
+# или
+wmctrl -lx
+```
+
+### Языки
+
+Интерфейс следует стандартному порядку поиска локали:
+
+```
+LANGUAGE  →  LC_ALL  →  LC_MESSAGES  →  LANG
+```
+
+Если язык отсутствует или не поддерживается, используется английский, и
+программа продолжает работать. Чтобы задать язык для одного запуска:
+
+```bash
+LANG=ru_RU.UTF-8 cinnamon-cctv-tiler
+LANG=uz_UZ.UTF-8 cinnamon-cctv-tiler
+```
+
+Добавление нового языка:
+
+```bash
+cp po/cinnamon-cctv-tiler.pot po/de.po
+# переведите значения msgstr в po/de.po
+msgfmt --check -o locale/de/LC_MESSAGES/cinnamon-cctv-tiler.mo po/de.po
+```
+
+`install.sh` подхватывает все файлы `po/*.po` автоматически.
+
+---
+
+## Файлы конфигурации
+
+| Путь | Содержимое |
+| --- | --- |
+| `~/.config/cinnamon-cctv-tiler/config.json` | Состояние интерфейса этой программы (последний пресет, вкл/выкл) |
+| `~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json` | Собственные настройки greenTile — реальная конфигурация раскладки |
+
+Cinnamon CCTV Tiler изменяет только ключи `exclusions`, `layouts` и `presets`
+в файле greenTile и записывает его атомарно, поэтому расширение никогда не
+прочитает недописанный файл.
+
+---
+
+## Сборка пакетов (необязательно)
+
+### Debian / Ubuntu `.deb`
+
+`.deb` — самый удобный вариант для пользователей Mint. Минимальный рабочий рецепт:
+
+```
+cinnamon-cctv-tiler_1.0.0_all/
+├── DEBIAN/
+│   ├── control
+│   └── postinst
+└── usr/
+    ├── bin/cinnamon-cctv-tiler
+    ├── share/cinnamon-cctv-tiler/{main.py,icon.png,locale/}
+    └── share/applications/cinnamon-cctv-tiler.desktop
+```
+
+`DEBIAN/control`:
+
+```
+Package: cinnamon-cctv-tiler
+Version: 1.0.0
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0
+Maintainer: javoxir5543 <javoxir5543@users.noreply.github.com>
+Description: GUI for CCTV-style window tiling on Cinnamon
+ A small control panel for the greenTile extension.
+```
+
+Затем:
+
+```bash
+dpkg-deb --build --root-owner-group cinnamon-cctv-tiler_1.0.0_all
+sudo apt install ./cinnamon-cctv-tiler_1.0.0_all.deb
+```
+
+### AppImage
+
+Соберите программу так, чтобы она запускалась без установки:
+
+```bash
+# 1. создаём структуру AppDir
+mkdir -p AppDir/usr/bin AppDir/usr/share/cinnamon-cctv-tiler
+cp main.py cinnamon-cctv-tiler.png AppDir/usr/share/cinnamon-cctv-tiler/
+cp -r locale AppDir/usr/share/cinnamon-cctv-tiler/
+printf '#!/bin/sh\nexec python3 "$APPDIR/usr/share/cinnamon-cctv-tiler/main.py" "$@"\n' \
+  > AppDir/AppRun && chmod +x AppDir/AppRun
+
+# 2. скачиваем appimagetool и собираем
+wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+chmod +x appimagetool-x86_64.AppImage
+./appimagetool-x86_64.AppImage AppDir Cinnamon_CCTV_Tiler-1.0.0-x86_64.AppImage
+```
+
+> AppImage **не** включает PyGObject/GTK надёжным образом — пользователю всё
+> равно потребуется `python3-gi`. Для пользователей Mint обычно лучше `.deb`.
+
+Оба результата уже учтены в `.gitignore`.
+
+---
+
+## Решение проблем
+
+**«Настройки greenTile не найдены»**
+Расширение не установлено. Проверьте:
+
+```bash
+ls ~/.local/share/cinnamon/extensions/greenTile@carsteneu
+```
+
+**Переключатель вкл/выкл ничего не делает**
+
+```bash
+gsettings get org.cinnamon enabled-extensions
+```
+
+при включённом переключателе должен содержать `greenTile@carsteneu`.
+
+**Изменения не применяются сразу**
+greenTile читает свои настройки при следующей раскладке. Откройте или закройте
+окно либо заново запустите автоматическую раскладку сочетанием
+<kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>a</kbd>.
+
+**Значок на рабочем столе не запускается**
+Cinnamon иногда помечает новые файлы `.desktop` как недоверенные. Щёлкните по
+значку правой кнопкой и выберите **Разрешить запуск** (Allow Launching).
+
+---
+
+## Структура проекта
+
+```
+cinnamon-cctv-tiler/
+├── main.py                    # приложение на GTK 3
+├── install.sh                 # установка / удаление
+├── cinnamon-cctv-tiler.png    # значок приложения (128×128)
+├── po/                        # исходники переводов
+│   ├── cinnamon-cctv-tiler.pot
+│   ├── en.po
+│   ├── ru.po
+│   └── uz.po
+├── locale/                    # скомпилированные переводы (.mo, генерируются)
+├── screenshots/
+├── LICENSE
+├── .gitignore
+├── README.md                  # английская версия
+├── README.ru.md               # русская версия (этот файл)
+└── README.uz.md               # узбекская версия
+```
+
+---
+
+## Благодарности
+
+Построено на [greenTile](https://github.com/carsteneu/greenTile) от carsteneu,
+который в свою очередь является форком
+[gTile](https://github.com/gTile/gTile) от shuairan.
+
+## Лицензия
+
+[MIT](LICENSE) © 2026 javoxir5543

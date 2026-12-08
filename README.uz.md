@@ -1,0 +1,322 @@
+<div align="center">
+
+<img src="screenshots/icon.png" alt="Cinnamon CCTV Tiler" width="128" height="128">
+
+# Cinnamon CCTV Tiler
+
+**Linux Mint / Cinnamon uchun CCTV uslubidagi oyna tartibi uchun oddiy GUI.**
+
+[English](README.md) | [Русский](README.ru.md) | **O'zbekcha**
+
+Oynalarni qo'lda surishdan charchadingizmi? Kameralaringizni, terminallaringizni
+yoki dashboardlaringizni oching — ular avtomatik ravishda "bitta katta oyna +
+kichiklari" ko'rinishidagi toza to'rga joylashadi.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
+[![GTK 3](https://img.shields.io/badge/GTK-3.24-blue.svg)](https://www.gtk.org/)
+[![Platform](https://img.shields.io/badge/platform-Linux%20Mint%20Cinnamon-orange.svg)](#talablar)
+
+</div>
+
+---
+
+## Skrinshot
+
+![Cinnamon CCTV Tiler asosiy oynasi](screenshots/main-window.png)
+
+---
+
+## Dastur nima qiladi
+
+Cinnamon CCTV Tiler — [greenTile](https://github.com/carsteneu/greenTile)
+kengaytmasi uchun kichik boshqaruv paneli. Hammasi bitta oynadan bajariladi:
+
+| Bo'lim | Vazifasi |
+| --- | --- |
+| **Avtomatik yopishtirish** (tugma) | greenTile kengaytmasini yoqadi yoki o'chiradi |
+| **Tartib (preset)** | Faol tartib presetini tanlaydi |
+| **Tegmaslik kerak** | greenTile istisnolar ro'yxatini boshqaradi — qoida qo'shish va o'chirish |
+
+O'zgarishlar to'g'ridan-to'g'ri greenTile'ning o'z sozlamalar fayliga yoziladi,
+shu sababli keyingi joylashtirishda kuchga kiradi. **Cinnamon'ni qayta ishga
+tushirish shart emas.**
+
+Interfeys tizim tiliga qarab avtomatik o'zgaradi
+(ingliz, rus va o'zbek tillari tayyor holda keladi).
+
+---
+
+## Talablar
+
+| Komponent | Versiya | Izoh |
+| --- | --- | --- |
+| Linux Mint (yoki boshqa Cinnamon ish stoli) | Cinnamon 5.6+ | X11 seansi |
+| Python | 3.8+ | Mint'da o'rnatilgan |
+| PyGObject (GTK 3) | 3.24+ | Mint'da o'rnatilgan |
+| [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Avval o'rnatilishi kerak** |
+| `gettext` | ixtiyoriy | Faqat tarjimalarni kompilyatsiya qilish uchun |
+
+Python va GTK mavjudligini tekshiring:
+
+```bash
+python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk; print('GTK OK')"
+```
+
+Agar xatolik bersa:
+
+```bash
+sudo apt install python3-gi gir1.2-gtk-3.0
+```
+
+### Avval greenTile'ni o'rnating
+
+greenTile Cinnamon Spices do'konida yo'q. Uni rasmiy repozitoriydan o'rnating:
+
+```bash
+git clone https://github.com/carsteneu/greenTile.git
+cd greenTile && bash install.sh
+```
+
+So'ng Cinnamon'ni qayta ishga tushiring: <kbd>Alt</kbd>+<kbd>F2</kbd> bosing,
+`r` yozing va <kbd>Enter</kbd> bosing.
+
+---
+
+## O'rnatish
+
+```bash
+bash install.sh
+```
+
+Hammasi shu. Skript:
+
+1. Python 3 va GTK 3 mavjudligini tekshiradi
+2. Dasturni `~/.local/share/cinnamon-cctv-tiler/` ga ko'chiradi
+3. Tarjimalarni kompilyatsiya qiladi (`po/*.po` → `locale/*/LC_MESSAGES/*.mo`)
+4. `~/.local/bin/` papkasida `cinnamon-cctv-tiler` buyrug'ini yaratadi
+5. Ilovalar menyusiga va ish stoliga **CCTV Tiler** yorlig'ini qo'shadi
+
+**`sudo` talab qilinmaydi** — hamma narsa uy papkangizda qoladi.
+
+### Ishga tushirish
+
+- Ish stolidagi **CCTV Tiler** belgisini bosing, yoki
+- Ilovalar menyusidan **CCTV Tiler** ni qidiring, yoki
+- Terminalda `cinnamon-cctv-tiler` buyrug'ini yozing
+
+### O'chirish
+
+```bash
+bash install.sh --uninstall
+```
+
+Dastur, yorliq va ikonka o'chiriladi. `~/.config/cinnamon-cctv-tiler/` dagi
+shaxsiy sozlamalaringiz saqlanadi — ularni ham o'chirish uchun shu papkani
+o'chiring.
+
+---
+
+## Foydalanish
+
+### Yopishtirishni yoqish va o'chirish
+
+**Avtomatik yopishtirish** tugmasidan foydalaning. O'chirsangiz, greenTile
+Cinnamon'ning yoqilgan kengaytmalari ro'yxatidan chiqariladi; siz yoqqan boshqa
+kengaytmalarga **hech qanday tegilmaydi**. Qayta yoqsangiz, u qaytadi.
+
+### Tartibni tanlash
+
+**Tartib (preset)** ro'yxatidan presetni tanlang. Tartiblar ekrandagi oyna soniga
+qarab **avtomatik** tanlanadi — ularni qo'lda almashtirish shart emas. Tayyor
+`cctv_auto` preseti 2 tadan 9+ tagacha oynani qamrab oladi: bitta katta oyna va
+qolganlari uchun to'r.
+
+### Ilovalarni istisno qilish
+
+Ba'zi oynalar yopishtirilmasligi kerak — musiqa pleyeri, suzuvchi kalkulyator,
+videoqo'ng'iroq. Ularni **Tegmaslik kerak** bo'limiga qo'shing. Uch xil
+taqqoslash usuli mavjud:
+
+| Usul | Nimani taqqoslaydi | Misol |
+| --- | --- | --- |
+| **Oyna klassi** | Oyna klassini yoki instance'ini, **aniq** (katta-kichik harf muhim emas) | `firefox`, `nemo` |
+| **Sarlavhada** | Oyna sarlavhasining istalgan joyidagi matn bo'lagini | `Yuklanmoqda` |
+| **Ilova ID** | Ilova ID si yoki `StartupWMClass` | `firefox.desktop` |
+
+> **Eslatma:** *Oyna klassi* — bu **aniq tenglik**, matn bo'lagi emas. `nemo` ni
+> qo'shsangiz, `nemo` klassiga mos keladi, lekin `nemo-desktop` ga **emas** — uni
+> alohida qo'shishingiz kerak.
+
+Oyna klassini bilish uchun:
+
+```bash
+xprop WM_CLASS      # so'ng oynani bosing
+# yoki
+wmctrl -lx
+```
+
+### Tillar
+
+Interfeys standart til qidiruv tartibiga amal qiladi:
+
+```
+LANGUAGE  →  LC_ALL  →  LC_MESSAGES  →  LANG
+```
+
+Til topilmasa yoki qo'llab-quvvatlanmasa, ingliz tili ishlatiladi va dastur
+ishlashda davom etadi. Bitta ishga tushirish uchun tilni majburlash:
+
+```bash
+LANG=ru_RU.UTF-8 cinnamon-cctv-tiler
+LANG=uz_UZ.UTF-8 cinnamon-cctv-tiler
+```
+
+Yangi til qo'shish:
+
+```bash
+cp po/cinnamon-cctv-tiler.pot po/de.po
+# po/de.po faylidagi msgstr qiymatlarini tarjima qiling
+msgfmt --check -o locale/de/LC_MESSAGES/cinnamon-cctv-tiler.mo po/de.po
+```
+
+`install.sh` har bir `po/*.po` faylini avtomatik topadi.
+
+---
+
+## Sozlamalar fayllari
+
+| Yo'l | Tarkibi |
+| --- | --- |
+| `~/.config/cinnamon-cctv-tiler/config.json` | Shu dasturning interfeys holati (oxirgi preset, yoqilgan/o'chirilgan) |
+| `~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json` | greenTile'ning o'z sozlamalari — asosiy tartib konfiguratsiyasi |
+
+Cinnamon CCTV Tiler greenTile faylidagi faqat `exclusions`, `layouts` va
+`presets` kalitlarini o'zgartiradi va uni atomik tarzda yozadi, shuning uchun
+kengaytma hech qachon yarim yozilgan faylni o'qimaydi.
+
+---
+
+## Paket yig'ish (ixtiyoriy)
+
+### Debian / Ubuntu `.deb`
+
+`.deb` — Mint foydalanuvchilari uchun eng qulay variant. Eng kichik ishlaydigan
+retsept:
+
+```
+cinnamon-cctv-tiler_1.0.0_all/
+├── DEBIAN/
+│   ├── control
+│   └── postinst
+└── usr/
+    ├── bin/cinnamon-cctv-tiler
+    ├── share/cinnamon-cctv-tiler/{main.py,icon.png,locale/}
+    └── share/applications/cinnamon-cctv-tiler.desktop
+```
+
+`DEBIAN/control`:
+
+```
+Package: cinnamon-cctv-tiler
+Version: 1.0.0
+Architecture: all
+Depends: python3, python3-gi, gir1.2-gtk-3.0
+Maintainer: javoxir5543 <javoxir5543@users.noreply.github.com>
+Description: GUI for CCTV-style window tiling on Cinnamon
+ A small control panel for the greenTile extension.
+```
+
+So'ng:
+
+```bash
+dpkg-deb --build --root-owner-group cinnamon-cctv-tiler_1.0.0_all
+sudo apt install ./cinnamon-cctv-tiler_1.0.0_all.deb
+```
+
+### AppImage
+
+Dasturni o'rnatmasdan ishlaydigan qilib yig'ish:
+
+```bash
+# 1. AppDir tuzilmasini yaratish
+mkdir -p AppDir/usr/bin AppDir/usr/share/cinnamon-cctv-tiler
+cp main.py cinnamon-cctv-tiler.png AppDir/usr/share/cinnamon-cctv-tiler/
+cp -r locale AppDir/usr/share/cinnamon-cctv-tiler/
+printf '#!/bin/sh\nexec python3 "$APPDIR/usr/share/cinnamon-cctv-tiler/main.py" "$@"\n' \
+  > AppDir/AppRun && chmod +x AppDir/AppRun
+
+# 2. appimagetool yuklab olish va yig'ish
+wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+chmod +x appimagetool-x86_64.AppImage
+./appimagetool-x86_64.AppImage AppDir Cinnamon_CCTV_Tiler-1.0.0-x86_64.AppImage
+```
+
+> AppImage PyGObject/GTK ni ishonchli tarzda jamlamaydi — foydalanuvchiga baribir
+> `python3-gi` kerak bo'ladi. Mint foydalanuvchilari uchun odatda `.deb` afzal.
+
+Ikkala natija ham `.gitignore` da hisobga olingan.
+
+---
+
+## Muammolarni hal qilish
+
+**«greenTile sozlamalari topilmadi»**
+Kengaytma o'rnatilmagan. Tekshiring:
+
+```bash
+ls ~/.local/share/cinnamon/extensions/greenTile@carsteneu
+```
+
+**Yoqish/o'chirish tugmasi ishlamayapti**
+
+```bash
+gsettings get org.cinnamon enabled-extensions
+```
+
+tugma yoqilganda `greenTile@carsteneu` ni ko'rsatishi kerak.
+
+**O'zgarishlar darhol qo'llanmayapti**
+greenTile sozlamalarini keyingi joylashtirishda o'qiydi. Oyna oching yoki yoping,
+yoxud <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>a</kbd> bilan avtomatik joylashtirishni
+qayta ishga tushiring.
+
+**Ish stolidagi belgi ishga tushmayapti**
+Cinnamon ba'zan yangi `.desktop` fayllarni ishonchsiz deb belgilaydi. Belgini
+o'ng tugma bilan bosing va **Allow Launching** (Ishga tushirishga ruxsat) ni
+tanlang.
+
+---
+
+## Loyiha tuzilmasi
+
+```
+cinnamon-cctv-tiler/
+├── main.py                    # GTK 3 dasturi
+├── install.sh                 # o'rnatish / o'chirish
+├── cinnamon-cctv-tiler.png    # dastur ikonkasi (128×128)
+├── po/                        # tarjima manbalari
+│   ├── cinnamon-cctv-tiler.pot
+│   ├── en.po
+│   ├── ru.po
+│   └── uz.po
+├── locale/                    # kompilyatsiya qilingan tarjimalar (.mo, generatsiya)
+├── screenshots/
+├── LICENSE
+├── .gitignore
+├── README.md                  # inglizcha versiya
+├── README.ru.md               # ruscha versiya
+└── README.uz.md               # o'zbekcha versiya (shu fayl)
+```
+
+---
+
+## Minnatdorchilik
+
+[greenTile](https://github.com/carsteneu/greenTile) asosida qurilgan (muallif
+carsteneu), u o'z navbatida shuairan'ning
+[gTile](https://github.com/gTile/gTile) loyihasining forki hisoblanadi.
+
+## Litsenziya
+
+[MIT](LICENSE) © 2026 javoxir5543

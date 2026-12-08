@@ -6,6 +6,8 @@
 
 **A simple GUI for CCTV-style window tiling on Linux Mint / Cinnamon.**
 
+**English** | [Русский](README.ru.md) | [O'zbekcha](README.uz.md)
+
 Stop juggling windows by hand. Open your cameras, terminals or dashboards and
 they snap into a clean master-and-slaves grid automatically.
 
@@ -296,7 +298,9 @@ cinnamon-cctv-tiler/
 ├── screenshots/
 ├── LICENSE
 ├── .gitignore
-└── README.md
+├── README.md                  # English version (this file)
+├── README.ru.md               # Russian version
+└── README.uz.md               # Uzbek version
 ```
 
 ---
