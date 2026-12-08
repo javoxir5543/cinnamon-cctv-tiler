@@ -55,7 +55,10 @@ ok "Papkalar tayyor: $APP_DIR"
 install -m 755 "$HERE/main.py"              "$APP_DIR/main.py"
 install -m 644 "$HERE/cinnamon-cctv-tiler.png" "$APP_DIR/icon.png"
 install -m 644 "$HERE/cinnamon-cctv-tiler.png" "$ICON_DIR/$APP_ID.png"
-install -m 644 "$HERE/README.md"            "$APP_DIR/README.md" 2>/dev/null || true
+# Hamma README tillarini ko'chiramiz (README.md, README.ru.md, README.uz.md)
+for doc in "$HERE"/README*.md; do
+    [ -e "$doc" ] && install -m 644 "$doc" "$APP_DIR/$(basename "$doc")"
+done
 ok "Dastur va ikonka ko'chirildi"
 
 # 4) tarjimalar (.po -> .mo) -------------------------------------------------
