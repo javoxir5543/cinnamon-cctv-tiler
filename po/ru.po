@@ -35,8 +35,8 @@ msgstr "Автоматическая раскладка"
 msgid "Layout (preset)"
 msgstr "Раскладка (пресет)"
 
-msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
-msgstr "Пресет выбирается автоматически по числу окон (2, 3, 5, 7, 9 …)."
+msgid "The layout is chosen automatically for any window count from 2 to 9."
+msgstr "Раскладка выбирается автоматически для любого числа окон от 2 до 9."
 
 msgid "Never tile"
 msgstr "Не размещать"
@@ -104,3 +104,6 @@ msgstr "Добавлено: %s"
 
 msgid "Removed: %s"
 msgstr "Удалено: %s"
+
+msgid "Could not read greenTile's settings file."
+msgstr "Не удалось прочитать файл настроек greenTile."

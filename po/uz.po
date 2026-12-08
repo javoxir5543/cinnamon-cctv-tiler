@@ -36,8 +36,8 @@ msgstr "Avtomatik yopishtirish"
 msgid "Layout (preset)"
 msgstr "Tartib (preset)"
 
-msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
-msgstr "Preset oyna soniga qarab avtomatik tanlanadi (2, 3, 5, 7, 9 …)."
+msgid "The layout is chosen automatically for any window count from 2 to 9."
+msgstr "Tartib 2 dan 9 gacha bo'lgan barcha oynalar soni uchun avtomatik tanlanadi."
 
 msgid "Never tile"
 msgstr "Tegmaslik kerak"
@@ -105,3 +105,6 @@ msgstr "Qo'shildi: %s"
 
 msgid "Removed: %s"
 msgstr "O'chirildi: %s"
+
+msgid "Could not read greenTile's settings file."
+msgstr "greenTile sozlamalar faylini o'qib bo'lmadi."

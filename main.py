@@ -389,7 +389,7 @@ class CctvTiler(Gtk.Window):
         self.combo.connect("changed", self._on_preset)
 
         hint = Gtk.Label(
-            label=_("The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."),
+            label=_("The layout is chosen automatically for any window count from 2 to 9."),
             xalign=0, wrap=True,
         )
         hint.get_style_context().add_class("win-sub")
@@ -495,6 +495,17 @@ class CctvTiler(Gtk.Window):
         self._rebuild_exclusions()
         self._loading = False
 
+    def _fresh(self):
+        """Reload greenTile's file before every write so we never overwrite newer changes.
+
+        greenTile itself writes this file at runtime (seeding starter presets,
+        normalising exclusions) and so does its own settings dialog. Between our
+        last _refresh() and a write, any of them may have changed it — writing
+        back our cached copy would silently discard their change.
+        """
+        self.settings = load_settings()
+        return self.settings is not None
+
     def _rebuild_exclusions(self):
         for child in self.listbox.get_children():
             self.listbox.remove(child)
@@ -518,6 +529,12 @@ class CctvTiler(Gtk.Window):
         kind = Gtk.Label(label=kind_label, xalign=0)
         kind.get_style_context().add_class("row-kind")
         val = Gtk.Label(label=row["text"], xalign=0)
+        # A long class/title (or a window edge case) must not stretch the row
+        # and push the Remove button off the dialog.
+        val.set_line_wrap(True)
+        val.set_line_wrap_mode(2)  # Pango.WrapMode.CHAR — no spaces to break on
+        val.set_max_width_chars(38)
+        val.set_selectable(True)
         text.pack_start(val, False, False, 0)
         text.pack_start(kind, False, False, 0)
 
@@ -532,7 +549,16 @@ class CctvTiler(Gtk.Window):
         return item
 
     def _say(self, msg, error=False):
-        self.lbl_status.set_markup(("<b>%s</b>" % GLib.markup_escape_text(msg)))
+        """Show a status message, colouring it by outcome.
+
+        The CSS classes carry the colour (`.status-off` is red, `.status-on`
+        green) so the theme decides the exact shade, not this code.
+        """
+        ctx = self.lbl_status.get_style_context()
+        ctx.remove_class("status-on")
+        ctx.remove_class("status-off")
+        ctx.add_class("status-off" if error else "status-on")
+        self.lbl_status.set_markup("<b>%s</b>" % GLib.markup_escape_text(msg))
 
     # -- widget -> state ---------------------------------------------------
 
@@ -542,7 +568,9 @@ class CctvTiler(Gtk.Window):
         ok, out = set_extension(state)
         if not ok:
             self._say(_("Error: %s") % out.strip(), error=True)
-            return False
+            # Returning True tells GTK "reject the new state and revert the
+            # switch", so the widget keeps showing what is really configured.
+            return True
         self.cfg["last_enabled"] = state
         save_config(self.cfg)
         GLib.timeout_add(700, self._refresh)
@@ -555,7 +583,10 @@ class CctvTiler(Gtk.Window):
         if self._loading:
             return
         pid = combo.get_active_id()
-        if not pid or self.settings is None:
+        if not pid:
+            return
+        if not self._fresh():
+            self._say(_("Could not read greenTile's settings file."), error=True)
             return
         self.cfg["preset"] = pid
         save_config(self.cfg)
@@ -568,14 +599,15 @@ class CctvTiler(Gtk.Window):
     def _on_add(self, _widget):
         text = self.entry.get_text().strip()
         if not text:
-            self._say(_("Enter some text."))
+            self._say(_("Enter some text."), error=True)
             return
         kind = self.kind.get_active_id() or "class"
-        if self.settings is None:
+        if not self._fresh():
+            self._say(_("Could not read greenTile's settings file."), error=True)
             return
         rows = get_exclusions(self.settings)
         if any(r["match"] == kind and r["text"].lower() == text.lower() for r in rows):
-            self._say(_("That entry is already in the list."))
+            self._say(_("That entry is already in the list."), error=True)
             return
         rows.append({"match": kind, "text": text})
         save_settings(set_exclusions(self.settings, rows))
@@ -584,11 +616,14 @@ class CctvTiler(Gtk.Window):
         self._say(_("Added: %s") % text)
 
     def _on_remove(self, _button, row):
-        if self.settings is None:
+        if not self._fresh():
+            self._say(_("Could not read greenTile's settings file."), error=True)
             return
+        # Compare the same way _on_add does: same kind, case-insensitive text.
         rows = [
             r for r in get_exclusions(self.settings)
-            if not (r["match"] == row["match"] and r["text"] == row["text"])
+            if not (r["match"] == row["match"]
+                    and r["text"].lower() == row["text"].lower())
         ]
         save_settings(set_exclusions(self.settings, rows))
         self._refresh()

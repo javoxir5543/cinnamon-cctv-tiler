@@ -38,8 +38,8 @@ msgstr "Automatic tiling"
 msgid "Layout (preset)"
 msgstr "Layout (preset)"
 
-msgid "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
-msgstr "The preset is chosen automatically for the window count (2, 3, 5, 7, 9 …)."
+msgid "The layout is chosen automatically for any window count from 2 to 9."
+msgstr "The layout is chosen automatically for any window count from 2 to 9."
 
 msgid "Never tile"
 msgstr "Never tile"
@@ -107,3 +107,6 @@ msgstr "Added: %s"
 
 msgid "Removed: %s"
 msgstr "Removed: %s"
+
+msgid "Could not read greenTile's settings file."
+msgstr "Could not read greenTile's settings file."
