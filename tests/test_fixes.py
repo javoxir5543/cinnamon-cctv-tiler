@@ -27,7 +27,7 @@ spec.loader.exec_module(app)
 import gi  # noqa: E402
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk  # noqa: E402
+from gi.repository import Gtk, Pango  # noqa: E402
 
 
 class FixTests(unittest.TestCase):
@@ -106,7 +106,6 @@ class FixTests(unittest.TestCase):
             result = win._on_power(None, True)
         finally:
             app.set_extension = original
-            app.set_extension = original
         self.assertIs(result, False)
 
     # -- C) status colours --------------------------------------------------
@@ -148,12 +147,14 @@ class FixTests(unittest.TestCase):
         # The new msgid must exist in the catalogue and resolve to something.
         new_msgid = ("The layout is chosen automatically for any window count "
                      "from 2 to 9.")
-        self.assertIn(new_msgid, open(
-            os.path.join(HERE, os.pardir, "po", "en.po"), encoding="utf-8").read())
+        en_po_path = os.path.join(HERE, os.pardir, "po", "en.po")
+        with open(en_po_path, encoding="utf-8") as fh:
+            self.assertIn(new_msgid, fh.read())
         # Each catalogue translates it to a non-empty string.
         for lang in ("en", "ru", "uz"):
-            src = open(os.path.join(HERE, os.pardir, "po", f"{lang}.po"),
-                       encoding="utf-8").read()
+            po_path = os.path.join(HERE, os.pardir, "po", f"{lang}.po")
+            with open(po_path, encoding="utf-8") as fh:
+                src = fh.read()
             self.assertIn(new_msgid, src, f"{lang}.po is missing the new hint")
 
     # -- E) long text wraps -------------------------------------------------
@@ -164,6 +165,10 @@ class FixTests(unittest.TestCase):
         row = win._exclusion_row({"match": "class", "text": long_name})
         val = row.get_child().get_children()[0].get_children()[0]
         self.assertTrue(val.get_line_wrap(), "long names would stretch the row")
+        self.assertEqual(
+            val.get_line_wrap_mode(), Pango.WrapMode.CHAR,
+            "long unbroken names need break-anywhere (CHAR) wrapping",
+        )
 
     # -- F) consistent comparison ------------------------------------------
 
@@ -189,6 +194,134 @@ class FixTests(unittest.TestCase):
         win._on_add(win.entry)
         texts = [r["text"] for r in app.get_exclusions(app.load_settings())]
         self.assertEqual([t.lower() for t in texts].count("nemo"), 1)
+
+    # -- G) edge cases & robustness ----------------------------------------
+
+    def test_value_of_handles_non_dict_data(self):
+        self.assertEqual(app.value_of(None, "key", "fallback"), "fallback")
+        self.assertEqual(app.value_of([], "key", "fallback"), "fallback")
+        self.assertEqual(app.value_of("string", "key", "fallback"), "fallback")
+
+    def test_set_exclusions_handles_empty_dict(self):
+        data = {}
+        res = app.set_exclusions(data, [{"match": "class", "text": "vlc"}])
+        self.assertIn("exclusions", res)
+        self.assertEqual(res["exclusions"]["value"], [{"match": "class", "text": "vlc"}])
+
+    def test_set_active_preset_handles_empty_dict(self):
+        if not app.monitor_states():
+            self.skipTest("no Cinnamon display service")
+        data = {}
+        res = app.set_active_preset(data, "cctv_auto")
+        self.assertIn("layouts", res)
+        self.assertIn("cctv_auto", res["layouts"]["value"])
+
+    def test_get_enabled_parses_gvariant_empty_list(self):
+        orig_run = app.run
+        app.run = lambda cmd: (True, "@as []\n")
+        try:
+            self.assertEqual(app.get_enabled(), [])
+        finally:
+            app.run = orig_run
+
+    def test_parse_enabled_handles_quotes_and_spacing(self):
+        self.assertEqual(app.parse_enabled("['a@b', 'c@d']\n"), ["a@b", "c@d"])
+        self.assertEqual(app.parse_enabled('["a@b"]'), ["a@b"])
+        self.assertEqual(app.parse_enabled("@as []"), [])
+
+    def test_failed_read_never_wipes_the_other_extensions(self):
+        """A broken `gsettings get` must abort, not write an almost empty list."""
+        original = app.run
+        calls = []
+
+        def fake(cmd):
+            calls.append(cmd)
+            return (False, "boom") if cmd[1] == "get" else (True, "")
+
+        app.run = fake
+        try:
+            ok, out = app.set_extension(True)
+        finally:
+            app.run = original
+        self.assertFalse(ok)
+        self.assertEqual(out, "boom")
+        self.assertEqual([c for c in calls if c[1] == "set"], [],
+                         "wrote the enabled list after a failed read")
+
+    # -- H) layouts that greenTile actually reads --------------------------
+
+    def test_monitor_keys_match_greenTile_format(self):
+        """Keys are vendor|product|serial, plus |connector for a zero serial."""
+        for key, _primary in app.monitor_states():
+            self.assertIn(len(key.split("|")), (3, 4), key)
+
+    def test_corrupt_layouts_value_is_never_replaced(self):
+        """greenTile ignores a corrupt layouts value; overwriting it would lose data."""
+        with open(self.tmp, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["layouts"]["value"] = "{broken"
+        with open(self.tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+        self.assertIsNone(app.set_active_preset(app.load_settings(), "cctv_auto"))
+        self.assertEqual(app.load_settings()["layouts"]["value"], "{broken")
+
+    def test_assignment_turns_auto_on_and_drops_a_dragged_shape(self):
+        data = app.load_settings()
+        raw = json.loads(app.value_of(data, "layouts", "{}"))
+        key = next(iter(raw))
+        ws = next(iter(raw[key]))
+        raw[key][ws]["auto"] = False
+        raw[key][ws]["shapes"] = {"3": {"kind": "cols", "shape": [1, 1, 1]}}
+        raw[key][ws]["splits"] = {"3": {"x": 1}}
+        data["layouts"]["value"] = json.dumps(raw)
+        pid = app.list_presets(data)[0][0]
+
+        raw = json.loads(app.value_of(app.set_active_preset(data, pid), "layouts", "{}"))
+        for workspaces in raw.values():
+            for entry in workspaces.values():
+                self.assertEqual(entry["preset"], pid)
+        # The entry greenTile reads for the active workspace must tile at once.
+        targets = [k for k, _primary in app.monitor_states()]
+        for key in targets:
+            entry = raw[key][app.current_workspace()]
+            self.assertTrue(entry["auto"])
+            self.assertNotIn("shapes", entry)
+            self.assertNotIn("splits", entry)
+
+    def test_startup_applies_a_layout_when_none_is_assigned(self):
+        """Fresh greenTile: the app must assign its preset so windows actually tile."""
+        if not app.monitor_states():
+            self.skipTest("no Cinnamon display service")
+        with open(self.tmp, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["layouts"]["value"] = ""
+        with open(self.tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+
+        win = app.CctvTiler()
+        self.assertTrue(app.active_preset(app.load_settings()))
+        raw = json.loads(app.value_of(app.load_settings(), "layouts", "{}"))
+        ws = app.current_workspace()
+        for key, _primary in app.monitor_states():
+            self.assertTrue(raw[key][ws]["auto"])
+            self.assertEqual(raw[key][ws]["preset"], win.cfg["preset"])
+
+    def test_startup_assigns_the_active_workspace_of_this_desktop(self):
+        """An assignment on another monitor/workspace must not mask a missing one."""
+        if not app.monitor_states():
+            self.skipTest("no Cinnamon display service")
+        with open(self.tmp, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["layouts"]["value"] = json.dumps(
+            {"some|other|monitor": {"1": {"preset": "cctv_auto", "auto": True}}})
+        with open(self.tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+
+        app.CctvTiler()
+        raw = json.loads(app.value_of(app.load_settings(), "layouts", "{}"))
+        ws = app.current_workspace()
+        for key, _primary in app.monitor_states():
+            self.assertEqual(raw[key][ws]["preset"], "cctv_auto")
 
 
 if __name__ == "__main__":

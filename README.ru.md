@@ -213,9 +213,11 @@ msgfmt --check -o locale/de/LC_MESSAGES/cinnamon-cctv-tiler.mo po/de.po
 | `~/.config/cinnamon-cctv-tiler/config.json` | Состояние интерфейса этой программы (последний пресет, вкл/выкл) |
 | `~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json` | Собственные настройки greenTile — реальная конфигурация раскладки |
 
-Cinnamon CCTV Tiler изменяет только ключи `exclusions`, `layouts` и `presets`
-в файле greenTile и записывает его атомарно, поэтому расширение никогда не
-прочитает недописанный файл.
+Cinnamon CCTV Tiler изменяет только ключи `exclusions` и `layouts` в файле
+greenTile. Он записывает их атомарно и затем просит Cinnamon перечитать
+настройки — так же, как это делает собственный диалог настроек greenTile, —
+поэтому работающее расширение подхватывает изменения сразу, без перезапуска
+Cinnamon.
 
 ---
 

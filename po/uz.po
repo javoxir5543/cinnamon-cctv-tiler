@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:24+0300\n"
+"POT-Creation-Date: 2026-12-16 11:24+0300\n"
 "PO-Revision-Date: 2026-12-08 22:24+0300\n"
 "Last-Translator: Cinnamon CCTV Tiler\n"
 "Language-Team: Uzbek\n"
@@ -15,48 +15,64 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: main.py:112
 msgid "CCTV Window Manager"
 msgstr "CCTV Oyna Boshqaruvi"
 
+#: main.py:116
 msgid "Window class"
 msgstr "Oyna klassi"
 
+#: main.py:117
 msgid "Title contains"
 msgstr "Sarlavhada"
 
+#: main.py:118
 msgid "Application id"
 msgstr "Ilova ID"
 
+#: main.py:448
 msgid "CCTV-style window layout powered by greenTile"
 msgstr "greenTile asosida — CCTV uslubidagi oyna tartibi"
 
+#: main.py:478
 msgid "Automatic tiling"
 msgstr "Avtomatik yopishtirish"
 
+#: main.py:498
 msgid "Layout (preset)"
 msgstr "Tartib (preset)"
 
+#: main.py:505
 msgid "The layout is chosen automatically for any window count from 2 to 9."
-msgstr "Tartib 2 dan 9 gacha bo'lgan barcha oynalar soni uchun avtomatik tanlanadi."
+msgstr ""
+"Tartib 2 dan 9 gacha bo'lgan barcha oynalar soni uchun avtomatik tanlanadi."
 
+#: main.py:519
 msgid "Never tile"
 msgstr "Tegmaslik kerak"
 
+#: main.py:522
 msgid "These windows are never placed by greenTile."
 msgstr "Bu oynalar greenTile tomonidan joylashtirilmaydi."
 
+#: main.py:532
 msgid "Match method"
 msgstr "Taqqoslash usuli"
 
+#: main.py:534
 msgid "for example: firefox, nemo, xterm"
 msgstr "masalan: firefox, nemo, xterm"
 
+#: main.py:537
 msgid "Add"
 msgstr "Qo'shish"
 
+#: main.py:553
 msgid "The list is empty — every window is tiled."
 msgstr "Ro'yxat bo'sh — hamma oynalar joylashtiriladi."
 
+#: main.py:577
 msgid ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
@@ -64,47 +80,76 @@ msgstr ""
 "<b>greenTile sozlamalari topilmadi.</b>\n"
 "Kengaytma o'rnatilmagan bo'lishi mumkin."
 
+#: main.py:589
 msgid "On — windows are placed automatically"
 msgstr "Yoniq — oynalar avtomatik joylashtiriladi"
 
+#: main.py:593
 msgid "Off — place windows by hand"
 msgstr "O'chirilgan — oynalar qo'lda boshqariladi"
 
+#: main.py:640
+#, python-format
+msgid "Could not write greenTile's settings file: %s"
+msgstr "greenTile sozlamalar faylini yozib bo'lmadi: %s"
+
+#: main.py:677
 msgid "Remove"
 msgstr "O'chirish"
 
+#: main.py:704
+#, python-format
 msgid "Error: %s"
 msgstr "Xatolik: %s"
 
+#: main.py:711
 msgid "Enabled"
 msgstr "Yoqildi"
 
+#: main.py:711
 msgid "Disabled"
 msgstr "O'chirildi"
 
+#: main.py:712
 msgid "Automatic tiling enabled"
 msgstr "Avtomatik yopishtirish yoqildi"
 
+#: main.py:713
 msgid "Automatic tiling disabled"
 msgstr "Avtomatik yopishtirish o'chirildi"
 
+#: main.py:723 main.py:744 main.py:759
+msgid "Could not read greenTile's settings file."
+msgstr "greenTile sozlamalar faylini o'qib bo'lmadi."
+
+#: main.py:727
+msgid "Could not update greenTile's layouts."
+msgstr "greenTile tartiblarini yangilab bo'lmadi."
+
+#: main.py:734
+#, python-format
 msgid "Layout: %s"
 msgstr "Tartib: %s"
 
+#: main.py:735
+#, python-format
 msgid "Layout selected: %s"
 msgstr "Tartib tanlandi: %s"
 
+#: main.py:740
 msgid "Enter some text."
 msgstr "Matn kiriting."
 
+#: main.py:748
 msgid "That entry is already in the list."
 msgstr "Bu yozuv allaqachon ro'yxatda."
 
+#: main.py:755
+#, python-format
 msgid "Added: %s"
 msgstr "Qo'shildi: %s"
 
+#: main.py:770
+#, python-format
 msgid "Removed: %s"
 msgstr "O'chirildi: %s"
-
-msgid "Could not read greenTile's settings file."
-msgstr "greenTile sozlamalar faylini o'qib bo'lmadi."

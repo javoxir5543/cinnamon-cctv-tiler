@@ -212,9 +212,10 @@ msgfmt --check -o locale/de/LC_MESSAGES/cinnamon-cctv-tiler.mo po/de.po
 | `~/.config/cinnamon-cctv-tiler/config.json` | This app's UI state (last preset, on/off) |
 | `~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json` | greenTile's own settings — the real tiling config |
 
-Cinnamon CCTV Tiler only ever edits the `exclusions`, `layouts` and `presets`
-keys of greenTile's file, and it writes atomically so the extension never reads
-a half-written file.
+Cinnamon CCTV Tiler only ever edits the `exclusions` and `layouts` keys of
+greenTile's file. It writes them atomically and then asks Cinnamon to reload
+the settings, exactly like greenTile's own settings dialog, so the running
+extension picks the change up immediately — no Cinnamon restart needed.
 
 ---
 

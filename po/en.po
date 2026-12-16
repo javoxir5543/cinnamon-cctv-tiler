@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:24+0300\n"
+"POT-Creation-Date: 2026-12-16 11:24+0300\n"
 "PO-Revision-Date: 2026-12-08 22:24+0300\n"
 "Last-Translator: Cinnamon CCTV Tiler\n"
 "Language-Team: English\n"
@@ -17,48 +17,63 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: main.py:112
 msgid "CCTV Window Manager"
 msgstr "CCTV Window Manager"
 
+#: main.py:116
 msgid "Window class"
 msgstr "Window class"
 
+#: main.py:117
 msgid "Title contains"
 msgstr "Title contains"
 
+#: main.py:118
 msgid "Application id"
 msgstr "Application id"
 
+#: main.py:448
 msgid "CCTV-style window layout powered by greenTile"
 msgstr "CCTV-style window layout powered by greenTile"
 
+#: main.py:478
 msgid "Automatic tiling"
 msgstr "Automatic tiling"
 
+#: main.py:498
 msgid "Layout (preset)"
 msgstr "Layout (preset)"
 
+#: main.py:505
 msgid "The layout is chosen automatically for any window count from 2 to 9."
 msgstr "The layout is chosen automatically for any window count from 2 to 9."
 
+#: main.py:519
 msgid "Never tile"
 msgstr "Never tile"
 
+#: main.py:522
 msgid "These windows are never placed by greenTile."
 msgstr "These windows are never placed by greenTile."
 
+#: main.py:532
 msgid "Match method"
 msgstr "Match method"
 
+#: main.py:534
 msgid "for example: firefox, nemo, xterm"
 msgstr "for example: firefox, nemo, xterm"
 
+#: main.py:537
 msgid "Add"
 msgstr "Add"
 
+#: main.py:553
 msgid "The list is empty — every window is tiled."
 msgstr "The list is empty — every window is tiled."
 
+#: main.py:577
 msgid ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
@@ -66,47 +81,76 @@ msgstr ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
 
+#: main.py:589
 msgid "On — windows are placed automatically"
 msgstr "On — windows are placed automatically"
 
+#: main.py:593
 msgid "Off — place windows by hand"
 msgstr "Off — place windows by hand"
 
+#: main.py:640
+#, python-format
+msgid "Could not write greenTile's settings file: %s"
+msgstr "Could not write greenTile's settings file: %s"
+
+#: main.py:677
 msgid "Remove"
 msgstr "Remove"
 
+#: main.py:704
+#, python-format
 msgid "Error: %s"
 msgstr "Error: %s"
 
+#: main.py:711
 msgid "Enabled"
 msgstr "Enabled"
 
+#: main.py:711
 msgid "Disabled"
 msgstr "Disabled"
 
+#: main.py:712
 msgid "Automatic tiling enabled"
 msgstr "Automatic tiling enabled"
 
+#: main.py:713
 msgid "Automatic tiling disabled"
 msgstr "Automatic tiling disabled"
 
+#: main.py:723 main.py:744 main.py:759
+msgid "Could not read greenTile's settings file."
+msgstr "Could not read greenTile's settings file."
+
+#: main.py:727
+msgid "Could not update greenTile's layouts."
+msgstr "Could not update greenTile's layouts."
+
+#: main.py:734
+#, python-format
 msgid "Layout: %s"
 msgstr "Layout: %s"
 
+#: main.py:735
+#, python-format
 msgid "Layout selected: %s"
 msgstr "Layout selected: %s"
 
+#: main.py:740
 msgid "Enter some text."
 msgstr "Enter some text."
 
+#: main.py:748
 msgid "That entry is already in the list."
 msgstr "That entry is already in the list."
 
+#: main.py:755
+#, python-format
 msgid "Added: %s"
 msgstr "Added: %s"
 
+#: main.py:770
+#, python-format
 msgid "Removed: %s"
 msgstr "Removed: %s"
-
-msgid "Could not read greenTile's settings file."
-msgstr "Could not read greenTile's settings file."

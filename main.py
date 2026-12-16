@@ -21,13 +21,16 @@ import sys
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib  # noqa: E402
+from gi.repository import Gtk, Gdk, GLib, Pango, Gio  # noqa: E402
 
 DOMAIN = "cinnamon-cctv-tiler"
 UUID = "greenTile@carsteneu"
 SETTINGS = os.path.expanduser(
     "~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json"
 )
+# Captured before anything can point the module at a throwaway copy (tests do),
+# so only writes to the real file wake Cinnamon up.
+_REAL_SETTINGS = SETTINGS
 CONFIG_DIR = os.path.expanduser("~/.config/cinnamon-cctv-tiler")
 CONFIG = os.path.join(CONFIG_DIR, "config.json")
 
@@ -132,21 +135,36 @@ def run(cmd):
         return False, str(exc)
 
 
+def parse_enabled(out):
+    """Extension UUIDs from gsettings' GVariant list, e.g. ['a@b', 'c@d']."""
+    raw = out.strip()
+    if raw.startswith("@as "):
+        raw = raw[4:].strip()
+    raw = raw.strip("[]").strip()
+    if not raw:
+        return []
+    items = []
+    for s in raw.split(","):
+        item = s.strip().strip("'\"").strip()
+        if item and item != "@as":
+            items.append(item)
+    return items
+
+
 def get_enabled():
-    """Extensions Cinnamon currently has loaded."""
+    """Extensions Cinnamon currently has loaded, [] when the read fails."""
     ok, out = run(["gsettings", "get", "org.cinnamon", "enabled-extensions"])
-    if not ok:
-        return []
-    try:
-        # gsettings prints a GVariant list: ['a@b', 'c@d']
-        return [s.strip().strip("'\"") for s in out.strip().strip("[]").split(",") if s.strip()]
-    except Exception:
-        return []
+    return parse_enabled(out) if ok else []
 
 
 def set_extension(on):
     """Add/remove our UUID from the enabled list, leaving every other entry alone."""
-    current = get_enabled()
+    # A failed read must never be mistaken for "nothing is enabled": writing the
+    # list back would switch every other extension of the user off.
+    ok, out = run(["gsettings", "get", "org.cinnamon", "enabled-extensions"])
+    if not ok:
+        return False, out
+    current = parse_enabled(out)
     others = [e for e in current if e != UUID]
     target = others + ([UUID] if on else [])
     literal = "[" + ", ".join("'%s'" % e for e in target) + "]"
@@ -162,21 +180,93 @@ def load_settings():
         return None
 
 
+def notify_cinnamon():
+    """Make Cinnamon re-read greenTile's settings file, like its own dialog does.
+
+    Cinnamon keeps an xlet's settings in memory: a process that rewrites the
+    JSON file behind its back is ignored until Cinnamon restarts. Its settings
+    dialog calls org.Cinnamon.updateSetting after writing, which reloads the
+    file and emits changed::<key>; without it the switch/preset would only take
+    effect after a logout.
+    """
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        bus.call_sync(
+            "org.Cinnamon", "/org/Cinnamon", "org.Cinnamon", "updateSetting",
+            GLib.Variant("(ssss)", (UUID, UUID, "", "null")),
+            None, Gio.DBusCallFlags.NONE, 3000, None,
+        )
+    except Exception:
+        pass
+
+
 def save_settings(data):
     """Write the settings file atomically so Cinnamon never sees a half file."""
+    os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
     tmp = SETTINGS + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=1, ensure_ascii=False)
     os.chmod(tmp, 0o664)
     os.replace(tmp, SETTINGS)
+    if SETTINGS == _REAL_SETTINGS:
+        notify_cinnamon()
 
 
 def value_of(data, key, fallback):
     """A settings entry is {type, value}; tolerate hand-edited files."""
+    if not isinstance(data, dict):
+        return fallback
     entry = data.get(key)
     if isinstance(entry, dict):
         return entry.get("value", fallback)
     return fallback
+
+
+def monitor_states():
+    """[(key, is_primary)] for the connected monitors, [] when unknowable.
+
+    greenTile identifies a monitor as vendor|product|serial, plus |connector
+    when the serial is empty (typical laptop panels) — lib/model/monitor.js.
+    Asking Muffin directly keeps our keys byte-identical to the extension's,
+    so a layout written here is the layout greenTile reads back.
+    """
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        reply = bus.call_sync(
+            "org.cinnamon.Muffin.DisplayConfig",
+            "/org/cinnamon/Muffin/DisplayConfig",
+            "org.cinnamon.Muffin.DisplayConfig",
+            "GetCurrentState", None, None,
+            Gio.DBusCallFlags.NONE, 3000, None,
+        )
+        out = []
+        for logical in reply.unpack()[2]:
+            primary = bool(logical[4])
+            for connector, vendor, product, serial in logical[5]:
+                key = "%s|%s|%s" % (vendor, product, serial)
+                if serial.lstrip("0x") == "":
+                    key += "|" + connector
+                out.append((key, primary))
+        return out
+    except Exception:
+        return []
+
+
+def current_workspace():
+    """1-based number of the active workspace as a string, "1" when unknowable."""
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        reply = bus.call_sync(
+            "org.Cinnamon", "/org/Cinnamon", "org.Cinnamon", "Eval",
+            GLib.Variant("(s)", ("global.workspace_manager.get_active_workspace_index()",)),
+            None, Gio.DBusCallFlags.NONE, 3000, None,
+        )
+        ok, out = reply.unpack()
+        if ok:
+            return str(int(out) + 1)
+    except Exception:
+        pass
+    return "1"
 
 
 def list_presets(data):
@@ -195,41 +285,129 @@ def list_presets(data):
 
 
 def active_preset(data):
-    """The preset id assigned to the first monitor, '' when unset."""
+    """The preset assigned to the primary monitor on the active workspace.
+
+    Falls back to the first assignment found, so a file configured from
+    greenTile's own panel still names its preset in the dropdown.
+    """
     raw = value_of(data, "layouts", "{}")
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
         except Exception:
             return ""
-    for _mon, workspaces in (raw or {}).items():
+    if not isinstance(raw, dict):
+        return ""
+    ws = current_workspace()
+    for mkey, primary in monitor_states():
+        if not primary:
+            continue
+        monitor = raw.get(mkey)
+        entry = monitor.get(ws) if isinstance(monitor, dict) else None
+        if isinstance(entry, dict) and entry.get("preset"):
+            return entry["preset"]
+    for workspaces in raw.values():
         if isinstance(workspaces, dict):
-            for _ws, entry in workspaces.items():
+            for entry in workspaces.values():
                 if isinstance(entry, dict) and entry.get("preset"):
                     return entry["preset"]
     return ""
 
 
-def set_active_preset(data, preset_id):
-    """Assign `preset_id` to every monitor/workspace that already has a layout."""
+def unassigned_workspace(data):
+    """True when a connected monitor has no preset on the active workspace.
+
+    ``_refresh`` uses this to write the dropdown's preset for the desktop the
+    user is on, so opening the app on a workspace greenTile was never told
+    about still makes new windows tile. No connected monitor (headless tests,
+    old Cinnamon) falls back to "nothing assigned anywhere".
+    """
     raw = value_of(data, "layouts", "{}")
     if isinstance(raw, str):
         try:
             raw = json.loads(raw)
         except Exception:
+            return True
+    if not isinstance(raw, dict):
+        return True
+    monitors = monitor_states()
+    if not monitors:
+        return not any(
+            isinstance(workspaces, dict) and workspaces
+            for workspaces in raw.values()
+        )
+    try:
+        only_primary = Gio.Settings.new("org.cinnamon.muffin").get_boolean(
+            "workspaces-only-on-primary")
+    except Exception:
+        only_primary = False
+    ws = current_workspace()
+    for key, primary in monitors:
+        wskey = "*" if only_primary and not primary else ws
+        monitor = raw.get(key)
+        entry = monitor.get(wskey) if isinstance(monitor, dict) else None
+        if not (isinstance(entry, dict) and entry.get("preset")):
+            return True
+    return False
+
+
+def set_active_preset(data, preset_id):
+    """Assign `preset_id` like a click in greenTile's own preset panel.
+
+    Every existing entry switches to the preset; the connected monitors on the
+    active workspace get an entry when they have none, with automatic tiling on
+    and a stale dragged shape/split dropped so the preset itself is placed.
+    Returns None for a corrupt layouts value: greenTile reads such a value as
+    empty and refuses to write it, and replacing it would throw the user's
+    layout away.
+    """
+    if not isinstance(data, dict):
+        return None
+    raw = value_of(data, "layouts", "{}")
+    if isinstance(raw, str):
+        if not raw.strip():
             raw = {}
-    if not isinstance(raw, dict) or not raw:
-        # Nothing configured yet: seed the first monitor with our own key and the
-        # usual fallback so the extension has something to read.
-        raw = {"LGD|0x069a|0x00000000|eDP-1": {"1": {"auto": True, "preset": preset_id}}}
-    for mon, workspaces in raw.items():
+        else:
+            try:
+                raw = json.loads(raw)
+            except Exception:
+                return None
+    if not isinstance(raw, dict):
+        return None
+
+    for workspaces in list(raw.values()):
         if isinstance(workspaces, dict):
-            for ws, entry in workspaces.items():
+            for entry in workspaces.values():
                 if isinstance(entry, dict):
                     entry["preset"] = preset_id
-    for key in data:
-        if key == "layouts" and isinstance(data[key], dict):
-            data[key]["value"] = json.dumps(raw, separators=(",", ":"))
+
+    try:
+        only_primary = Gio.Settings.new("org.cinnamon.muffin").get_boolean(
+            "workspaces-only-on-primary")
+    except Exception:
+        only_primary = False
+    ws = current_workspace()
+    targets = [
+        (key, "*" if only_primary and not primary else ws)
+        for key, primary in monitor_states()
+    ]
+    if not targets and not raw:
+        return None
+    for key, ws_key in targets:
+        workspaces = raw.get(key)
+        if not isinstance(workspaces, dict):
+            workspaces = raw[key] = {}
+        entry = workspaces.get(ws_key)
+        if not isinstance(entry, dict):
+            entry = workspaces[ws_key] = {}
+        entry["preset"] = preset_id
+        entry["auto"] = True
+        entry.pop("shapes", None)
+        entry.pop("splits", None)
+
+    if "layouts" not in data or not isinstance(data["layouts"], dict):
+        data["layouts"] = {"type": "generic", "value": ""}
+    data["layouts"]["value"] = json.dumps(raw, separators=(",", ":"))
     return data
 
 
@@ -253,9 +431,11 @@ def get_exclusions(data):
 
 
 def set_exclusions(data, rows):
-    for key in data:
-        if key == "exclusions":
-            data[key]["value"] = rows
+    if not isinstance(data, dict):
+        return data
+    if "exclusions" not in data or not isinstance(data["exclusions"], dict):
+        data["exclusions"] = {"type": "list", "value": []}
+    data["exclusions"]["value"] = rows
     return data
 
 
@@ -468,6 +648,7 @@ class CctvTiler(Gtk.Window):
             self._loading = False
             return
 
+        self.switch.set_sensitive(True)
         enabled = UUID in get_enabled()
         self.switch.set_active(enabled)
         ctx = self.lbl_power.get_style_context()
@@ -481,15 +662,30 @@ class CctvTiler(Gtk.Window):
             ctx.add_class("status-off")
 
         presets = list_presets(self.settings)
+        ids = [p[0] for p in presets]
         self.combo.remove_all()
         for pid, pname in presets:
             self.combo.append(pid, pname)
         current = active_preset(self.settings)
-        if current and current in [p[0] for p in presets]:
+        if current and current in ids:
             self.combo.set_active_id(current)
             self.cfg["preset"] = current
         elif presets:
-            self.combo.set_active(0)
+            # Nothing assigned anywhere in greenTile yet: apply the saved (or the
+            # first) preset, otherwise turning tiling on would never place a
+            # window — the combo would name a layout greenTile has never seen.
+            pid = self.cfg.get("preset")
+            if pid not in ids:
+                pid = ids[0]
+            self.combo.set_active_id(pid)
+            self.cfg["preset"] = pid
+        if presets and unassigned_workspace(self.settings):
+            pid = self.combo.get_active_id()
+            data = set_active_preset(self.settings, pid)
+            if data is None:
+                self._say(_("Could not update greenTile's layouts."), error=True)
+            else:
+                self._save(data)
         self.combo.set_sensitive(bool(presets))
 
         self._rebuild_exclusions()
@@ -505,6 +701,15 @@ class CctvTiler(Gtk.Window):
         """
         self.settings = load_settings()
         return self.settings is not None
+
+    def _save(self, data):
+        """Persist greenTile's settings, reporting a failed write instead of a traceback."""
+        try:
+            save_settings(data)
+            return True
+        except Exception as exc:
+            self._say(_("Could not write greenTile's settings file: %s") % exc, error=True)
+            return False
 
     def _rebuild_exclusions(self):
         for child in self.listbox.get_children():
@@ -532,7 +737,7 @@ class CctvTiler(Gtk.Window):
         # A long class/title (or a window edge case) must not stretch the row
         # and push the Remove button off the dialog.
         val.set_line_wrap(True)
-        val.set_line_wrap_mode(2)  # Pango.WrapMode.CHAR — no spaces to break on
+        val.set_line_wrap_mode(Pango.WrapMode.CHAR)  # break anywhere; no spaces to break on
         val.set_max_width_chars(38)
         val.set_selectable(True)
         text.pack_start(val, False, False, 0)
@@ -588,10 +793,14 @@ class CctvTiler(Gtk.Window):
         if not self._fresh():
             self._say(_("Could not read greenTile's settings file."), error=True)
             return
+        data = set_active_preset(self.settings, pid)
+        if data is None:
+            self._say(_("Could not update greenTile's layouts."), error=True)
+            return
+        if not self._save(data):
+            return
         self.cfg["preset"] = pid
         save_config(self.cfg)
-        data = set_active_preset(self.settings, pid)
-        save_settings(data)
         label = dict(list_presets(self.settings)).get(pid, pid)
         self._say(_("Layout: %s") % label)
         notify(APP_NAME, _("Layout selected: %s") % label)
@@ -610,7 +819,8 @@ class CctvTiler(Gtk.Window):
             self._say(_("That entry is already in the list."), error=True)
             return
         rows.append({"match": kind, "text": text})
-        save_settings(set_exclusions(self.settings, rows))
+        if not self._save(set_exclusions(self.settings, rows)):
+            return
         self.entry.set_text("")
         self._refresh()
         self._say(_("Added: %s") % text)
@@ -625,7 +835,8 @@ class CctvTiler(Gtk.Window):
             if not (r["match"] == row["match"]
                     and r["text"].lower() == row["text"].lower())
         ]
-        save_settings(set_exclusions(self.settings, rows))
+        if not self._save(set_exclusions(self.settings, rows)):
+            return
         self._refresh()
         self._say(_("Removed: %s") % row["text"])
 

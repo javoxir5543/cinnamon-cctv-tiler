@@ -216,9 +216,11 @@ msgfmt --check -o locale/de/LC_MESSAGES/cinnamon-cctv-tiler.mo po/de.po
 | `~/.config/cinnamon-cctv-tiler/config.json` | Shu dasturning interfeys holati (oxirgi preset, yoqilgan/o'chirilgan) |
 | `~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json` | greenTile'ning o'z sozlamalari — asosiy tartib konfiguratsiyasi |
 
-Cinnamon CCTV Tiler greenTile faylidagi faqat `exclusions`, `layouts` va
-`presets` kalitlarini o'zgartiradi va uni atomik tarzda yozadi, shuning uchun
-kengaytma hech qachon yarim yozilgan faylni o'qimaydi.
+Cinnamon CCTV Tiler greenTile faylidagi faqat `exclusions` va `layouts`
+kalitlarini o'zgartiradi. U ularni atomik tarzda yozadi va keyin Cinnamon'dan
+sozlamalarni qayta o'qishni so'raydi — greenTile'ning o'z sozlamalar oynasi
+kabi — shuning uchun ishlab turgan kengaytma o'zgarishni darhol qabul qiladi,
+Cinnamon'ni qayta ishga tushirish shart emas.
 
 ---
 
