@@ -24,6 +24,10 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib, Pango, Gio  # noqa: E402
 
 DOMAIN = "cinnamon-cctv-tiler"
+# Without this the window is classed "main.py.Main.py" and the taskbar shows a
+# second icon next to the launcher instead of matching its StartupWMClass.
+GLib.set_prgname(DOMAIN)
+Gdk.set_program_class(DOMAIN)
 UUID = "greenTile@carsteneu"
 SETTINGS = os.path.expanduser(
     "~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json"
