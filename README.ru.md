@@ -22,7 +22,7 @@
 
 ## Скриншот
 
-![Главное окно Cinnamon CCTV Tiler](screenshots/main-window.png)
+![Главное окно Cinnamon CCTV Tiler](screenshots/main-window.ru.png)
 
 Единственное окно содержит три раздела, расположенных сверху вниз:
 
@@ -39,11 +39,13 @@
 успехе, красным при ошибке.
 
 > **Хотите заменить скриншот?** Сделайте снимок окна и сохраните его как
-> `screenshots/main-window.png`:
+> `screenshots/main-window.ru.png`:
 >
 > ```bash
-> LANG=ru_RU.UTF-8 cinnamon-cctv-tiler
+> LANGUAGE=ru LANG=ru_RU.UTF-8 cinnamon-cctv-tiler
 > ```
+>
+> `LANGUAGE` важнее `LANG`, поэтому задавайте обе переменные.
 >
 > Дополнительные снимки можно хранить рядом как `main-window.ru.png` и
 > `main-window.uz.png`.

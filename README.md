@@ -41,8 +41,10 @@ success and red for an error.
 > `screenshots/main-window.png`:
 >
 > ```bash
-> LANG=en_US.UTF-8 cinnamon-cctv-tiler
+> LANGUAGE=en LANG=en_US.UTF-8 cinnamon-cctv-tiler
 > ```
+>
+> `LANGUAGE` wins over `LANG`, so set both to force the UI language.
 >
 > Using English for the default capture keeps the README readable to everyone.
 > Additional captures can live alongside it as `main-window.ru.png` and

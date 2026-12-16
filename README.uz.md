@@ -23,7 +23,7 @@ kichiklari" ko'rinishidagi toza to'rga joylashadi.
 
 ## Skrinshot
 
-![Cinnamon CCTV Tiler asosiy oynasi](screenshots/main-window.png)
+![Cinnamon CCTV Tiler asosiy oynasi](screenshots/main-window.uz.png)
 
 Bitta oyna uchta bo'limdan iborat (yuqoridan pastga):
 
@@ -41,11 +41,13 @@ Pastda holat satri oxirgi amal natijasini bildiradi: muvaffaqiyatda yashil,
 xatoda qizil.
 
 > **Skrinshotni almashtirmoqchimisiz?** Oynani suratga oling va
-> `screenshots/main-window.png` sifatida saqlang:
+> `screenshots/main-window.uz.png` sifatida saqlang:
 >
 > ```bash
-> LANG=uz_UZ.UTF-8 cinnamon-cctv-tiler
+> LANGUAGE=uz LANG=uz_UZ.UTF-8 cinnamon-cctv-tiler
 > ```
+>
+> `LANGUAGE` `LANG`dan ustun turadi, shuning uchun ikkalasini ham bering.
 >
 > Qo'shimcha suratlarni `main-window.ru.png` va `main-window.uz.png` nomlari
 > bilan yonma-yon saqlash mumkin.
