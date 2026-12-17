@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 11:24+0300\n"
+"POT-Creation-Date: 2026-12-17 23:53+0300\n"
 "PO-Revision-Date: 2026-12-08 22:24+0300\n"
 "Last-Translator: Cinnamon CCTV Tiler\n"
 "Language-Team: Uzbek\n"
@@ -15,64 +15,72 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: main.py:112
+#: main.py:124
 msgid "CCTV Window Manager"
 msgstr "CCTV Oyna Boshqaruvi"
 
-#: main.py:116
+#: main.py:128
 msgid "Window class"
 msgstr "Oyna klassi"
 
-#: main.py:117
+#: main.py:129
 msgid "Title contains"
 msgstr "Sarlavhada"
 
-#: main.py:118
+#: main.py:130
 msgid "Application id"
 msgstr "Ilova ID"
 
-#: main.py:448
+#: main.py:665
 msgid "CCTV-style window layout powered by greenTile"
 msgstr "greenTile asosida — CCTV uslubidagi oyna tartibi"
 
-#: main.py:478
+#: main.py:695
 msgid "Automatic tiling"
 msgstr "Avtomatik yopishtirish"
 
-#: main.py:498
+#: main.py:712
+msgid "Fit into tiles"
+msgstr "Kafel ichiga sig'dirish"
+
+#: main.py:732
 msgid "Layout (preset)"
 msgstr "Tartib (preset)"
 
-#: main.py:505
+#: main.py:739
+msgid "New preset…"
+msgstr "Yangi preset…"
+
+#: main.py:747
 msgid "The layout is chosen automatically for any window count from 2 to 9."
 msgstr ""
 "Tartib 2 dan 9 gacha bo'lgan barcha oynalar soni uchun avtomatik tanlanadi."
 
-#: main.py:519
+#: main.py:761
 msgid "Never tile"
 msgstr "Tegmaslik kerak"
 
-#: main.py:522
+#: main.py:764
 msgid "These windows are never placed by greenTile."
 msgstr "Bu oynalar greenTile tomonidan joylashtirilmaydi."
 
-#: main.py:532
+#: main.py:774
 msgid "Match method"
 msgstr "Taqqoslash usuli"
 
-#: main.py:534
+#: main.py:776
 msgid "for example: firefox, nemo, xterm"
 msgstr "masalan: firefox, nemo, xterm"
 
-#: main.py:537
+#: main.py:779
 msgid "Add"
 msgstr "Qo'shish"
 
-#: main.py:553
+#: main.py:795
 msgid "The list is empty — every window is tiled."
 msgstr "Ro'yxat bo'sh — hamma oynalar joylashtiriladi."
 
-#: main.py:577
+#: main.py:819
 msgid ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
@@ -80,76 +88,150 @@ msgstr ""
 "<b>greenTile sozlamalari topilmadi.</b>\n"
 "Kengaytma o'rnatilmagan bo'lishi mumkin."
 
-#: main.py:589
+#: main.py:837
 msgid "On — windows are placed automatically"
 msgstr "Yoniq — oynalar avtomatik joylashtiriladi"
 
-#: main.py:593
+#: main.py:841
 msgid "Off — place windows by hand"
 msgstr "O'chirilgan — oynalar qo'lda boshqariladi"
 
-#: main.py:640
+#: main.py:850
+msgid "Companion extension is not installed"
+msgstr "Yordamchi kengaytma o'rnatilmagan"
+
+#: main.py:852 main.py:1012
+msgid "On — the whole window fits inside its tile"
+msgstr "Yoniq — butun oyna kafel ichiga to'liq sig'adi"
+
+#: main.py:854 main.py:1014
+msgid "Off — windows fill their tile at normal size"
+msgstr "O'chirilgan — oynalar kafelni odatdagi o'lchamda to'ldiradi"
+
+#: main.py:878 main.py:991 main.py:1090
+msgid "Could not update greenTile's layouts."
+msgstr "greenTile tartiblarini yangilab bo'lmadi."
+
+#: main.py:904
 #, python-format
 msgid "Could not write greenTile's settings file: %s"
 msgstr "greenTile sozlamalar faylini yozib bo'lmadi: %s"
 
-#: main.py:677
+#: main.py:941
 msgid "Remove"
 msgstr "O'chirish"
 
-#: main.py:704
+#: main.py:968 main.py:1006
 #, python-format
 msgid "Error: %s"
 msgstr "Xatolik: %s"
 
-#: main.py:711
+#: main.py:975
 msgid "Enabled"
 msgstr "Yoqildi"
 
-#: main.py:711
+#: main.py:975
 msgid "Disabled"
 msgstr "O'chirildi"
 
-#: main.py:712
+#: main.py:976
 msgid "Automatic tiling enabled"
 msgstr "Avtomatik yopishtirish yoqildi"
 
-#: main.py:713
+#: main.py:977
 msgid "Automatic tiling disabled"
 msgstr "Avtomatik yopishtirish o'chirildi"
 
-#: main.py:723 main.py:744 main.py:759
+#: main.py:987 main.py:1022 main.py:1071 main.py:1110 main.py:1125
 msgid "Could not read greenTile's settings file."
 msgstr "greenTile sozlamalar faylini o'qib bo'lmadi."
 
-#: main.py:727
-msgid "Could not update greenTile's layouts."
-msgstr "greenTile tartiblarini yangilab bo'lmadi."
-
-#: main.py:734
+#: main.py:998
 #, python-format
 msgid "Layout: %s"
 msgstr "Tartib: %s"
 
-#: main.py:735
+#: main.py:999
 #, python-format
 msgid "Layout selected: %s"
 msgstr "Tartib tanlandi: %s"
 
-#: main.py:740
+#: main.py:1015 main.py:1016
+msgid "Fit to tile enabled"
+msgstr "Kafelga sig'dirish yoqildi"
+
+#: main.py:1015 main.py:1017
+msgid "Fit to tile disabled"
+msgstr "Kafelga sig'dirish o'chirildi"
+
+#: main.py:1024
+msgid "New preset"
+msgstr "Yangi preset"
+
+#: main.py:1025
+msgid "Cancel"
+msgstr "Bekor qilish"
+
+#: main.py:1026
+msgid "Create"
+msgstr "Yaratish"
+
+#: main.py:1032
+msgid "Preset name"
+msgstr "Preset nomi"
+
+#: main.py:1035
+msgid "for example: Grid 3 x 2"
+msgstr "masalan: 3 x 2 to'r"
+
+#: main.py:1040
+msgid "Columns: how many windows stack in each column, e.g. 1, 2"
+msgstr "Ustunlar: har bir ustunda nechta oyna joylashadi, masalan 1, 2"
+
+#: main.py:1050
+#, python-format
+msgid "%d windows"
+msgstr "%d oyna"
+
+#: main.py:1079
+msgid "Enter a preset name."
+msgstr "Preset nomini kiriting."
+
+#: main.py:1081
+msgid "Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns)."
+msgstr "Har bir qatorda 1 dan 4 gacha sonlar kerak, masalan 2, 2 (ko'pi bilan 20 ustun)."
+
+#: main.py:1083
+msgid "The 2-window row is required."
+msgstr "2 oynali qator majburiy."
+
+#: main.py:1085
+msgid "greenTile's presets setting is corrupt; it was not changed."
+msgstr "greenTile presets sozlamasi buzilgan; u o'zgartirilmadi."
+
+#: main.py:1093
+msgid "Could not write greenTile's settings file."
+msgstr "greenTile sozlamalar faylini yozib bo'lmadi."
+
+#: main.py:1099 main.py:1100
+#, python-format
+msgid "Preset created: %s"
+msgstr "Preset yaratildi: %s"
+
+#: main.py:1106
 msgid "Enter some text."
 msgstr "Matn kiriting."
 
-#: main.py:748
+#: main.py:1114
 msgid "That entry is already in the list."
 msgstr "Bu yozuv allaqachon ro'yxatda."
 
-#: main.py:755
+#: main.py:1121
 #, python-format
 msgid "Added: %s"
 msgstr "Qo'shildi: %s"
 
-#: main.py:770
+#: main.py:1136
 #, python-format
 msgid "Removed: %s"
 msgstr "O'chirildi: %s"

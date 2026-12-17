@@ -323,6 +323,122 @@ class FixTests(unittest.TestCase):
         for key, _primary in app.monitor_states():
             self.assertEqual(raw[key][ws]["preset"], "cctv_auto")
 
+    # -- I) equal-grid preset and preset creation --------------------------
+
+    def _clean_presets(self):
+        """A settings copy whose stored preset list holds only cctv_auto."""
+        with open(self.tmp, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["presets"]["value"] = json.dumps(
+            [p for p in json.loads(d["presets"]["value"])
+             if p.get("id") == "cctv_auto"])
+        with open(self.tmp, "w", encoding="utf-8") as fh:
+            json.dump(d, fh)
+        return app.load_settings()
+
+    def test_ensure_equal_grid_adds_the_builtin_once(self):
+        data = self._clean_presets()
+        self.assertNotIn("equal_grid", [pid for pid, _n in app.list_presets(data)])
+
+        updated = app.ensure_equal_grid(data)
+        self.assertIsNotNone(updated)
+        ids = [pid for pid, _n in app.list_presets(updated)]
+        self.assertIn("equal_grid", ids)
+        # A second run over the already-updated data must not append a duplicate.
+        self.assertIsNone(app.ensure_equal_grid(updated))
+
+    def test_ensure_equal_grid_rules_cover_counts_two_to_nine(self):
+        """Every count 2..9 has a rule; the rules are the documented ones."""
+        rules = {r["min"]: r["stacks"] for r in app.EQUAL_GRID_PRESET["rules"]}
+        for count in range(2, 10):
+            self.assertIn(count, rules, "no rule for %d windows" % count)
+        self.assertEqual(rules[4], [2, 2])
+        self.assertEqual(rules[8], [4, 4])
+
+    def test_ensure_equal_grid_refuses_corrupt_presets(self):
+        """A corrupt presets value is never replaced."""
+        data = app.load_settings()
+        data["presets"]["value"] = "{broken"
+        self.assertIsNone(app.ensure_equal_grid(data))
+        self.assertEqual(data["presets"]["value"], "{broken")
+
+    def test_add_preset_appends_a_usable_preset(self):
+        data = self._clean_presets()
+        texts = {2: "1, 1", 3: "2, 1", 4: "2, 2"}
+        data, preset = app.add_preset(data, "My grid", texts)
+        self.assertEqual(preset["name"], "My grid")
+        self.assertTrue(preset["id"])
+        self.assertIn(preset["id"], [pid for pid, _n in app.list_presets(data)])
+        # Rules are by count and the last one with min <= n is chosen.
+        mins = [r["min"] for r in preset["rules"]]
+        self.assertEqual(mins, [2, 3, 4])
+
+    def test_add_preset_keeps_existing_presets(self):
+        data = self._clean_presets()
+        before = [p[0] for p in app.list_presets(data)]
+        data, _preset = app.add_preset(data, "Extra", {2: "1, 1"})
+        after = [p[0] for p in app.list_presets(data)]
+        for pid in before:
+            self.assertIn(pid, after, "an existing preset was dropped")
+
+    def test_add_preset_rejects_bad_input(self):
+        data = self._clean_presets()
+        for name, texts in [("", {2: "1, 1"}),
+                            ("x", {}),
+                            ("x", {3: "1, 1"}),
+                            ("x", {2: "one, two"}),
+                            ("x", {2: "0, 1"}),
+                            ("x", {2: "5, 1"})]:
+            with self.assertRaises(ValueError):
+                app.add_preset(data, name, texts)
+
+    def test_add_preset_refuses_corrupt_presets(self):
+        data = app.load_settings()
+        data["presets"]["value"] = "{broken"
+        with self.assertRaises(ValueError):
+            app.add_preset(data, "x", {2: "1, 1"})
+        self.assertEqual(data["presets"]["value"], "{broken")
+
+    def test_parse_stacks_accepts_commas_and_spaces(self):
+        self.assertEqual(app.parse_stacks("1, 2"), [1, 2])
+        self.assertEqual(app.parse_stacks("1 2 2"), [1, 2, 2])
+        self.assertEqual(app.parse_stacks(" 3 "), [3])
+        with self.assertRaises(ValueError):
+            app.parse_stacks("")
+
+    # -- J) fit-to-tile extension switch -----------------------------------
+
+    def test_fit_extension_toggles_only_its_own_uuid(self):
+        original = app.run
+        calls = []
+
+        def fake(cmd):
+            calls.append(cmd)
+            if cmd[1:3] == ["get", "org.cinnamon"]:
+                return (True, "['keep@me', 'cctv-fit@local']")
+            return (True, "")
+
+        app.run = fake
+        try:
+            ok, _out = app.set_fit_extension(False)
+        finally:
+            app.run = original
+        self.assertTrue(ok)
+        written = [c for c in calls if c[1] == "set"]
+        self.assertTrue(written, "nothing was written")
+        literal = written[-1][-1]
+        self.assertIn("keep@me", literal, "another extension was switched off")
+        self.assertNotIn("cctv-fit@local", literal)
+
+    def test_fit_enabled_reads_the_enabled_list(self):
+        self.assertTrue(app.fit_enabled.__doc__)
+        original = app.get_enabled
+        app.get_enabled = lambda: [app.FIT_UUID]
+        try:
+            self.assertTrue(app.fit_enabled())
+        finally:
+            app.get_enabled = original
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

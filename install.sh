@@ -14,6 +14,10 @@ APPS_DIR="$HOME/.local/share/applications"
 ICON_DIR="$HOME/.local/share/icons/hicolor/128x128/apps"
 DESKTOP_FILE="$APPS_DIR/$APP_ID.desktop"
 LAUNCHER="$BIN_DIR/$APP_ID"
+# Companion Cinnamon extension: scales each tiled window so the whole window
+# fits inside its tile (the app's "Fit into tiles" switch).
+FIT_UUID="cctv-fit@local"
+FIT_DIR="$HOME/.local/share/cinnamon/extensions/$FIT_UUID"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -27,6 +31,22 @@ ok()  { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 
 if [[ "${1:-}" == "--uninstall" ]]; then
     echo "CCTV Tiler o'chirilmoqda..."
+    # Switch the fit extension off first so nothing keeps touching windows.
+    if command -v gsettings >/dev/null 2>&1; then
+        python3 - <<'PYEOF' 2>/dev/null || true
+import subprocess
+out = subprocess.run(["gsettings", "get", "org.cinnamon", "enabled-extensions"],
+                     capture_output=True, text=True).stdout
+raw = out.strip()
+if raw.startswith("@as "):
+    raw = raw[4:].strip()
+items = [s.strip().strip("'\"") for s in raw.strip("[]").split(",") if s.strip()]
+items = [e for e in items if e not in ("", "cctv-fit@local")]
+subprocess.run(["gsettings", "set", "org.cinnamon", "enabled-extensions",
+                "[" + ", ".join("'%s'" % e for e in items) + "]"])
+PYEOF
+    fi
+    rm -rf "$FIT_DIR"
     rm -f  "$DESKTOP_FILE" "$LAUNCHER" "$DESKTOP_DIR/$APP_ID.desktop"
     rm -f  "$ICON_DIR/$APP_ID.png"
     rm -rf "$APP_DIR"
@@ -106,6 +126,26 @@ fi
 if [ -d "$HERE/po" ]; then
     mkdir -p "$APP_DIR/po"
     cp "$HERE"/po/*.po "$HERE"/po/*.pot "$APP_DIR/po/" 2>/dev/null || true
+fi
+
+# 4) companion "fit" extension ---------------------------------------------
+# The app's "Fit into tiles" switch toggles this extension. It needs
+# python3-xlib for the input bridge; without it the switch still works but
+# clicks inside a scaled tile land at the wrong place, so warn loudly.
+if [ -d "$HERE/fit-extension" ]; then
+    mkdir -p "$FIT_DIR"
+    install -m 644 "$HERE/fit-extension/extension.js" "$FIT_DIR/extension.js"
+    install -m 644 "$HERE/fit-extension/metadata.json" "$FIT_DIR/metadata.json"
+    if [ -f "$HERE/fit-extension/fit-input.py" ]; then
+        install -m 755 "$HERE/fit-extension/fit-input.py" "$FIT_DIR/fit-input.py"
+    fi
+    ok "Fit kengaytmasi: $FIT_DIR"
+    if python3 -c "import Xlib" 2>/dev/null; then
+        ok "python3-xlib mavjud (fit kliklari to'g'ri ishlaydi)"
+    else
+        printf '  \033[33m!\033[0m python3-xlib topilmadi — fit yoqilganda klik koordinatalari surilishi mumkin.\n'
+        printf '    O'"'"'rnatish:  sudo apt install python3-xlib\n'
+    fi
 fi
 
 # 5) ishga tushiruvchi skript ----------------------------------------------

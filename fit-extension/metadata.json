@@ -1,0 +1,11 @@
+{
+    "uuid": "cctv-fit@local",
+    "name": "CCTV Tiler Fit",
+    "description": "Scales each tiled window as a whole so it fits completely inside its tile.",
+    "version": "1.0.0",
+    "cinnamon-version": [
+        "6.0"
+    ],
+    "author": "Cinnamon CCTV Tiler",
+    "url": "https://localhost/cinnamon-cctv-tiler"
+}

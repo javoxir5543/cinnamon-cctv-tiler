@@ -24,13 +24,16 @@ they snap into a clean master-and-slaves grid automatically.
 
 ![Cinnamon CCTV Tiler main window](screenshots/main-window.png)
 
-The single window holds three sections stacked vertically:
+The single window holds four sections stacked vertically:
 
 1. **Automatic tiling** — a labelled switch with a live status line beneath it
    ("On — windows are placed automatically", green when on, red when off).
-2. **Layout (preset)** — a dropdown listing the available presets, with a hint
-   line explaining that layouts are picked automatically for 2–9 windows.
-3. **Never tile** — an entry row (a match-method dropdown, a text field and an
+2. **Fit into tiles** — a switch that scales every tiled window down as a whole
+   so the full window (title bar included) fits inside its tile without cropping.
+3. **Layout (preset)** — a dropdown listing the preset greenTile has stored
+   (including the built-in **Equal grid**), plus a **New preset…** button that
+   creates a preset right inside the app.
+4. **Never tile** — an entry row (a match-method dropdown, a text field and an
    **Add** button) above a list of existing rules. Each rule shows its text with
    the match method underneath, and a close button on the right to remove it.
 
@@ -55,13 +58,14 @@ success and red for an error.
 ## What it does
 
 Cinnamon CCTV Tiler is a small control panel for the
-[greenTile](https://github.com/carsteneu/greenTile) extension. It does three
+[greenTile](https://github.com/carsteneu/greenTile) extension. It does four
 things, all from one window:
 
 | Section | Purpose |
 | --- | --- |
 | **Automatic tiling** (switch) | Turns the greenTile extension on or off |
-| **Layout (preset)** | Picks the active tiling preset |
+| **Fit into tiles** (switch) | Scales each tiled window so the whole window fits inside its tile |
+| **Layout (preset)** | Picks the active preset, or creates a new one |
 | **Never tile** | Manages the greenTile exclusion list — add and remove app rules |
 
 Changes are written straight into greenTile's own settings file, so they take
@@ -69,6 +73,66 @@ effect on the next retile. **No Cinnamon restart needed.**
 
 The interface follows your system language automatically
 (English, Russian and Uzbek ship out of the box).
+
+### Presets
+
+The **Layout (preset)** dropdown lists every preset greenTile has stored. The
+app always keeps the built-in **Equal grid** preset available:
+
+| Windows | Layout |
+| --- | --- |
+| 2 | 1 × 1 (two columns) |
+| 3 | 1 + 2 |
+| 4 | 2 × 2 |
+| 5 | 1 + 4 |
+| 6 | 3 × 3 |
+| 7 | 1 + 6 |
+| 8 | 4 × 4 |
+| 9 | 4 + 5 |
+
+Even counts split the monitor into equal columns; odd counts keep one tall
+column next to stacked ones (Chrome's 751 × 172 px minimum window size limits
+how far a single window can stretch, so the odd layouts use the room that is
+actually available).
+
+**New preset…** opens a small dialog: a name plus one row per window count
+(2–9), each filled with comma-separated stack heights (for example `1, 2`
+means one full-height column beside a column of two). The preset is saved to
+greenTile and assigned to the current workspace right away.
+
+### Fit into tiles
+
+With **Fit into tiles** on, each tiled window is laid out at the monitor's full
+usable area and then scaled down as a whole and centred in its tile. Title bar
+and content stay fully visible, letterboxed in tall or narrow tiles — nothing
+is cropped. Clicks, drags and the mouse wheel are routed back to the window at
+the right coordinates, so a scaled window behaves like a normal one.
+
+Fit needs the small companion Cinnamon extension **cctv-fit@local** (installed
+by `install.sh`) and the `python3-xlib` package for the input bridge:
+
+```bash
+sudo apt install python3-xlib
+```
+
+Without `python3-xlib` the switch still works, but clicks inside a scaled tile
+would land at the wrong place, so install it.
+
+### Real windows, tiled
+
+Four provider web-app windows in the Equal grid preset (2 × 2), captured from a
+real Cinnamon session:
+
+![Four real windows in a 2x2 equal grid](screenshots/tiling-4-equal-grid.png)
+
+The same four windows with **Fit into tiles** on — every window keeps its whole
+frame and content, scaled and centred in its tile:
+
+![Four real windows with Fit into tiles](screenshots/tiling-4-fit.png)
+
+Six windows in the Equal grid preset (two columns of three), again with Fit on:
+
+![Six real windows with Fit into tiles](screenshots/tiling-6-fit.png)
 
 ---
 
@@ -80,6 +144,7 @@ The interface follows your system language automatically
 | Python | 3.8+ | Preinstalled on Mint |
 | PyGObject (GTK 3) | 3.24+ | Preinstalled on Mint |
 | [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Must be installed first** |
+| `python3-xlib` | any | Only for the **Fit into tiles** switch |
 | `gettext` | optional | Only to compile translations |
 
 Verify Python and GTK are present:
@@ -307,6 +372,15 @@ re-trigger automatic tiling with <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>a</kbd>.
 Cinnamon sometimes marks new `.desktop` files untrusted. Right-click the icon
 and choose **Allow Launching**.
 
+**Fit into tiles is greyed out / does nothing**
+The companion extension is missing. Install it from the repo:
+
+```bash
+bash install.sh          # installs cctv-fit@local as well
+```
+
+and make sure `python3-xlib` is present (`sudo apt install python3-xlib`).
+
 ---
 
 ## Project layout
@@ -315,6 +389,10 @@ and choose **Allow Launching**.
 cinnamon-cctv-tiler/
 ├── main.py                    # GTK 3 application
 ├── install.sh                 # installer / uninstaller
+├── fit-extension/             # companion Cinnamon extension (fit to tile)
+│   ├── extension.js
+│   ├── fit-input.py           # Python-Xlib input bridge
+│   └── metadata.json
 ├── cinnamon-cctv-tiler.png    # application icon (128×128)
 ├── po/                        # translation sources
 │   ├── cinnamon-cctv-tiler.pot

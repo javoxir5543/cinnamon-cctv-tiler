@@ -15,8 +15,10 @@ import gettext
 import json
 import locale
 import os
+import re
 import subprocess
 import sys
+import time
 
 import gi
 
@@ -29,6 +31,9 @@ DOMAIN = "cinnamon-cctv-tiler"
 GLib.set_prgname(DOMAIN)
 Gdk.set_program_class(DOMAIN)
 UUID = "greenTile@carsteneu"
+# Companion Cinnamon extension installed by install.sh; it scales a tiled
+# window's compositor actor so the whole window fits inside its tile.
+FIT_UUID = "cctv-fit@local"
 SETTINGS = os.path.expanduser(
     "~/.config/cinnamon/spices/greenTile@carsteneu/greenTile@carsteneu.json"
 )
@@ -161,18 +166,40 @@ def get_enabled():
     return parse_enabled(out) if ok else []
 
 
-def set_extension(on):
-    """Add/remove our UUID from the enabled list, leaving every other entry alone."""
+def set_enabled_uuid(uuid, on):
+    """Add/remove one extension UUID, leaving every other entry alone."""
     # A failed read must never be mistaken for "nothing is enabled": writing the
     # list back would switch every other extension of the user off.
     ok, out = run(["gsettings", "get", "org.cinnamon", "enabled-extensions"])
     if not ok:
         return False, out
     current = parse_enabled(out)
-    others = [e for e in current if e != UUID]
-    target = others + ([UUID] if on else [])
+    others = [e for e in current if e != uuid]
+    target = others + ([uuid] if on else [])
     literal = "[" + ", ".join("'%s'" % e for e in target) + "]"
     return run(["gsettings", "set", "org.cinnamon", "enabled-extensions", literal])
+
+
+def set_extension(on):
+    """Enable/disable greenTile itself."""
+    return set_enabled_uuid(UUID, on)
+
+
+def set_fit_extension(on):
+    """Enable/disable the companion fit-to-tile extension."""
+    return set_enabled_uuid(FIT_UUID, on)
+
+
+def fit_enabled():
+    """True when the companion fit-to-tile extension is enabled."""
+    return FIT_UUID in get_enabled()
+
+
+def fit_available():
+    """True when the companion fit-to-tile extension is installed."""
+    path = os.path.expanduser(
+        "~/.local/share/cinnamon/extensions/%s/extension.js" % FIT_UUID)
+    return os.path.isfile(path)
 
 
 def load_settings():
@@ -286,6 +313,125 @@ def list_presets(data):
         if isinstance(p, dict) and p.get("id"):
             out.append((p["id"], p.get("name") or p["id"]))
     return out
+
+
+EQUAL_GRID_PRESET = {
+    "id": "equal_grid",
+    "name": "Equal grid (4/6/8)",
+    "rules": [
+        {"min": 2, "stacks": [1, 1]},
+        {"min": 3, "stacks": [1, 2]},
+        {"min": 4, "stacks": [2, 2]},
+        {"min": 5, "stacks": [1, 4]},
+        {"min": 6, "stacks": [3, 3]},
+        {"min": 7, "stacks": [1, 6]},
+        {"min": 8, "stacks": [4, 4]},
+        {"min": 9, "stacks": [4, 5]},
+    ],
+}
+MAX_STACK = 4
+MAX_COLUMNS = 20
+
+
+def default_rule_texts():
+    """The built-in equal-grid stacks as dialog text, keyed by window count."""
+    return {rule["min"]: ", ".join(str(v) for v in rule["stacks"])
+            for rule in EQUAL_GRID_PRESET["rules"]}
+
+
+def parse_stacks(text):
+    """Parse '1, 2, 2' into [1, 2, 2]; raise ValueError('empty'|'number'|'columns')."""
+    tokens = [t for t in re.split(r"[\s,;]+", str(text or "").strip()) if t]
+    if not tokens:
+        raise ValueError("empty")
+    if len(tokens) > MAX_COLUMNS:
+        raise ValueError("columns")
+    stacks = []
+    for tok in tokens:
+        if not tok.isascii() or not tok.isdigit():
+            raise ValueError("number")
+        value = int(tok)
+        if value < 1 or value > MAX_STACK:
+            raise ValueError("number")
+        stacks.append(value)
+    return stacks
+
+
+def _presets_list(data):
+    """The stored presets list, or None when the setting is corrupt."""
+    raw = value_of(data, "presets", None)
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except Exception:
+            return None
+    return raw if isinstance(raw, list) else None
+
+
+def ensure_equal_grid(data):
+    """Append the built-in equal-grid preset when it is missing.
+
+    Returns the modified data, or None when nothing was changed or the stored
+    presets value is corrupt (never replaced).
+    """
+    if not isinstance(data, dict):
+        return None
+    presets = _presets_list(data)
+    if presets is None:
+        return None
+    if any(isinstance(p, dict) and p.get("id") == "equal_grid" for p in presets):
+        return None
+    presets.append(json.loads(json.dumps(EQUAL_GRID_PRESET)))
+    value = json.dumps(presets, ensure_ascii=False)
+    if "presets" not in data or not isinstance(data["presets"], dict):
+        data["presets"] = {"type": "generic", "value": value}
+    else:
+        data["presets"]["value"] = value
+    return data
+
+
+def add_preset(data, name, rule_texts):
+    """Append a user-defined preset to greenTile's presets.
+
+    `rule_texts` maps a window count (int) to its stacks text. Raises
+    ValueError with a short code the UI translates: 'name', 'rules', 'row',
+    'presets'. Returns (data, preset).
+    """
+    if not isinstance(data, dict):
+        raise ValueError("presets")
+    presets = _presets_list(data)
+    if presets is None:
+        raise ValueError("presets")
+    name = str(name or "").strip()
+    if not name:
+        raise ValueError("name")
+    rules = []
+    for count in range(2, 10):
+        text = (rule_texts or {}).get(count, "")
+        if not str(text or "").strip():
+            continue
+        try:
+            stacks = parse_stacks(text)
+        except ValueError:
+            raise ValueError("row")
+        rules.append({"min": count, "stacks": stacks})
+    if not rules or rules[0]["min"] != 2:
+        raise ValueError("rules")
+    existing = {p.get("id") for p in presets if isinstance(p, dict)}
+    base = "custom_" + str(int(time.time() * 1000))
+    pid = base
+    suffix = 1
+    while pid in existing:
+        pid = "%s_%d" % (base, suffix)
+        suffix += 1
+    preset = {"id": pid, "name": name, "rules": rules}
+    presets.append(preset)
+    value = json.dumps(presets, ensure_ascii=False)
+    if "presets" not in data or not isinstance(data["presets"], dict):
+        data["presets"] = {"type": "generic", "value": value}
+    else:
+        data["presets"]["value"] = value
+    return data, preset
 
 
 def active_preset(data):
@@ -457,7 +603,7 @@ def load_config():
         with open(CONFIG, encoding="utf-8") as fh:
             return json.load(fh)
     except Exception:
-        return {"preset": "cctv_auto", "last_enabled": True}
+        return {"preset": "cctv_auto", "last_enabled": True, "fit": False}
 
 
 def save_config(cfg):
@@ -560,6 +706,23 @@ class CctvTiler(Gtk.Window):
         row.pack_start(labels, True, True, 0)
         row.pack_start(self.switch, False, False, 0)
         frame.pack_start(row, False, False, 0)
+
+        fit_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        fit_labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        fit_name = Gtk.Label(label=_("Fit into tiles"), xalign=0)
+        fit_name.get_style_context().add_class("win-title")
+        self.lbl_fit = Gtk.Label(xalign=0)
+        self.lbl_fit.get_style_context().add_class("win-sub")
+        fit_labels.pack_start(fit_name, False, False, 0)
+        fit_labels.pack_start(self.lbl_fit, False, False, 0)
+
+        self.fit_switch = Gtk.Switch()
+        self.fit_switch.set_valign(Gtk.Align.CENTER)
+        self.fit_switch.connect("state-set", self._on_fit)
+
+        fit_row.pack_start(fit_labels, True, True, 0)
+        fit_row.pack_start(self.fit_switch, False, False, 0)
+        frame.pack_start(fit_row, False, False, 0)
         return frame
 
     def _preset_card(self):
@@ -570,7 +733,15 @@ class CctvTiler(Gtk.Window):
         name.get_style_context().add_class("win-title")
 
         self.combo = Gtk.ComboBoxText()
+        self.combo.set_hexpand(True)
         self.combo.connect("changed", self._on_preset)
+
+        self.btn_new_preset = Gtk.Button(label=_("New preset…"))
+        self.btn_new_preset.connect("clicked", self._on_new_preset)
+
+        combo_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        combo_row.pack_start(self.combo, True, True, 0)
+        combo_row.pack_start(self.btn_new_preset, False, False, 0)
 
         hint = Gtk.Label(
             label=_("The layout is chosen automatically for any window count from 2 to 9."),
@@ -579,7 +750,7 @@ class CctvTiler(Gtk.Window):
         hint.get_style_context().add_class("win-sub")
 
         frame.pack_start(name, False, False, 0)
-        frame.pack_start(self.combo, False, False, 0)
+        frame.pack_start(combo_row, False, False, 0)
         frame.pack_start(hint, False, False, 0)
         return frame
 
@@ -648,9 +819,15 @@ class CctvTiler(Gtk.Window):
                 _("<b>greenTile settings not found.</b>\nThe extension may not be installed.")
             )
             self.switch.set_sensitive(False)
+            self.fit_switch.set_sensitive(False)
             self.combo.set_sensitive(False)
+            self.btn_new_preset.set_sensitive(False)
             self._loading = False
             return
+
+        updated = ensure_equal_grid(self.settings)
+        if updated is not None and self._save(updated):
+            self.settings = updated
 
         self.switch.set_sensitive(True)
         enabled = UUID in get_enabled()
@@ -664,6 +841,17 @@ class CctvTiler(Gtk.Window):
             self.lbl_power.set_text(_("Off — place windows by hand"))
             ctx.remove_class("status-on")
             ctx.add_class("status-off")
+
+        fit_on = fit_enabled()
+        fit_ok = fit_available()
+        self.fit_switch.set_sensitive(fit_ok)
+        self.fit_switch.set_active(fit_on)
+        if not fit_ok:
+            self.lbl_fit.set_text(_("Companion extension is not installed"))
+        elif fit_on:
+            self.lbl_fit.set_text(_("On — the whole window fits inside its tile"))
+        else:
+            self.lbl_fit.set_text(_("Off — windows fill their tile at normal size"))
 
         presets = list_presets(self.settings)
         ids = [p[0] for p in presets]
@@ -691,6 +879,7 @@ class CctvTiler(Gtk.Window):
             else:
                 self._save(data)
         self.combo.set_sensitive(bool(presets))
+        self.btn_new_preset.set_sensitive(True)
 
         self._rebuild_exclusions()
         self._loading = False
@@ -808,6 +997,108 @@ class CctvTiler(Gtk.Window):
         label = dict(list_presets(self.settings)).get(pid, pid)
         self._say(_("Layout: %s") % label)
         notify(APP_NAME, _("Layout selected: %s") % label)
+
+    def _on_fit(self, _switch, state):
+        if self._loading:
+            return False
+        ok, out = set_fit_extension(state)
+        if not ok:
+            self._say(_("Error: %s") % out.strip(), error=True)
+            # Returning True makes GTK revert the switch to the real state.
+            return True
+        self.cfg["fit"] = state
+        save_config(self.cfg)
+        if state:
+            self.lbl_fit.set_text(_("On — the whole window fits inside its tile"))
+        else:
+            self.lbl_fit.set_text(_("Off — windows fill their tile at normal size"))
+        self._say(_("Fit to tile enabled") if state else _("Fit to tile disabled"))
+        notify(APP_NAME, _("Fit to tile enabled") if state
+               else _("Fit to tile disabled"))
+        return False
+
+    def _on_new_preset(self, _widget):
+        if not self._fresh():
+            self._say(_("Could not read greenTile's settings file."), error=True)
+            return
+        dlg = Gtk.Dialog(title=_("New preset"), transient_for=self, modal=True)
+        dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dlg.add_button(_("Create"), Gtk.ResponseType.OK)
+        dlg.set_default_response(Gtk.ResponseType.OK)
+
+        grid = Gtk.Grid(column_spacing=12, row_spacing=6)
+        grid.set_border_width(12)
+
+        grid.attach(Gtk.Label(label=_("Preset name"), xalign=0), 0, 0, 1, 1)
+        name_entry = Gtk.Entry()
+        name_entry.set_hexpand(True)
+        name_entry.set_placeholder_text(_("for example: Grid 3 x 2"))
+        name_entry.set_activates_default(True)
+        grid.attach(name_entry, 1, 0, 1, 1)
+
+        hint = Gtk.Label(
+            label=_("Columns: how many windows stack in each column, e.g. 1, 2"),
+            xalign=0, wrap=True,
+        )
+        hint.get_style_context().add_class("win-sub")
+        grid.attach(hint, 0, 1, 2, 1)
+
+        defaults = default_rule_texts()
+        entries = {}
+        row = 2
+        for count in range(2, 10):
+            grid.attach(Gtk.Label(label=_("%d windows") % count, xalign=0),
+                        0, row, 1, 1)
+            entry = Gtk.Entry()
+            entry.set_text(defaults.get(count, ""))
+            entry.set_hexpand(True)
+            grid.attach(entry, 1, row, 1, 1)
+            entries[count] = entry
+            row += 1
+
+        error_label = Gtk.Label(label="", xalign=0, wrap=True)
+        error_label.get_style_context().add_class("status-off")
+        grid.attach(error_label, 0, row, 2, 1)
+
+        dlg.get_content_area().add(grid)
+        dlg.show_all()
+
+        while True:
+            if dlg.run() != Gtk.ResponseType.OK:
+                dlg.destroy()
+                return
+            if not self._fresh():
+                error_label.set_text(_("Could not read greenTile's settings file."))
+                continue
+            texts = {count: entries[count].get_text() for count in range(2, 10)}
+            try:
+                data, preset = add_preset(self.settings, name_entry.get_text(), texts)
+            except ValueError as exc:
+                code = str(exc)
+                if code == "name":
+                    msg = _("Enter a preset name.")
+                elif code == "row":
+                    msg = _("Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns).")
+                elif code == "rules":
+                    msg = _("The 2-window row is required.")
+                else:
+                    msg = _("greenTile's presets setting is corrupt; it was not changed.")
+                error_label.set_text(msg)
+                continue
+            data = set_active_preset(data, preset["id"])
+            if data is None:
+                error_label.set_text(_("Could not update greenTile's layouts."))
+                continue
+            if not self._save(data):
+                error_label.set_text(_("Could not write greenTile's settings file."))
+                continue
+            dlg.destroy()
+            self._refresh()
+            self.cfg["preset"] = preset["id"]
+            save_config(self.cfg)
+            self._say(_("Preset created: %s") % (preset.get("name") or preset["id"]))
+            notify(APP_NAME, _("Preset created: %s") % (preset.get("name") or preset["id"]))
+            return
 
     def _on_add(self, _widget):
         text = self.entry.get_text().strip()

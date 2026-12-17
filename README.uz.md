@@ -25,14 +25,17 @@ kichiklari" ko'rinishidagi toza to'rga joylashadi.
 
 ![Cinnamon CCTV Tiler asosiy oynasi](screenshots/main-window.uz.png)
 
-Bitta oyna uchta bo'limdan iborat (yuqoridan pastga):
+Bitta oyna to'rtta bo'limdan iborat (yuqoridan pastga):
 
 1. **Avtomatik yopishtirish** — izohli tugma va uning ostida holat satri
    («Yoniq — oynalar avtomatik joylashtiriladi»: yoqilganda yashil, o'chirilganda
    qizil).
-2. **Tartib (preset)** — mavjud presetlar ro'yxati va tartib 2–9 oyna uchun
-   avtomatik tanlanishi haqidagi izoh.
-3. **Tegmaslik kerak** — kiritish satri (taqqoslash usuli ro'yxati, matn maydoni
+2. **Kafel ichiga sig'dirish** — tugma; har bir joylashtirilgan oynani butunlay
+   kichraytiradi, shunda oyna chetlaridan qirqilmasdan kafelga to'liq sig'adi.
+3. **Tartib (preset)** — greenTile'da saqlangan presetlar ro'yxati (jumladan
+   o'rnatilgan **Equal grid**) va dastur ichida yangi preset yaratish uchun
+   **Yangi preset…** tugmasi.
+4. **Tegmaslik kerak** — kiritish satri (taqqoslash usuli ro'yxati, matn maydoni
    va **Qo'shish** tugmasi) va mavjud qoidalar ro'yxati. Har bir qoida o'z
    matnini, ostida taqqoslash usulini va o'ng tomonda o'chirish tugmasini
    ko'rsatadi.
@@ -62,7 +65,8 @@ kengaytmasi uchun kichik boshqaruv paneli. Hammasi bitta oynadan bajariladi:
 | Bo'lim | Vazifasi |
 | --- | --- |
 | **Avtomatik yopishtirish** (tugma) | greenTile kengaytmasini yoqadi yoki o'chiradi |
-| **Tartib (preset)** | Faol tartib presetini tanlaydi |
+| **Kafel ichiga sig'dirish** (tugma) | Har bir oynani butunlay kichraytirib, kafelga to'liq sig'diradi |
+| **Tartib (preset)** | Faol presetni tanlaydi yoki yangisini yaratadi |
 | **Tegmaslik kerak** | greenTile istisnolar ro'yxatini boshqaradi — qoida qo'shish va o'chirish |
 
 O'zgarishlar to'g'ridan-to'g'ri greenTile'ning o'z sozlamalar fayliga yoziladi,
@@ -71,6 +75,70 @@ tushirish shart emas.**
 
 Interfeys tizim tiliga qarab avtomatik o'zgaradi
 (ingliz, rus va o'zbek tillari tayyor holda keladi).
+
+### Presetlar
+
+**Tartib (preset)** ro'yxati greenTile'da saqlangan barcha presetlarni
+ko'rsatadi. O'rnatilgan **Equal grid** preseti doim mavjud:
+
+| Oynalar | Tartib |
+| --- | --- |
+| 2 | 1 × 1 (ikki ustun) |
+| 3 | 1 + 2 |
+| 4 | 2 × 2 |
+| 5 | 1 + 4 |
+| 6 | 3 × 3 |
+| 7 | 1 + 6 |
+| 8 | 4 × 4 |
+| 9 | 4 + 5 |
+
+Juft sonlar monitorni teng ustunlarga bo'ladi; toq sonlar bitta baland ustunni
+yig'ilgan ustunlar yoniga qo'yadi (Chrome oynasining eng kichik o'lchami
+751 × 172 px bitta oynani qanchalik cho'zish mumkinligini cheklaydi, shuning
+uchun toq tartiblar mavjud joydan foydalanadi).
+
+**Yangi preset…** kichik oynani ochadi: nom va har bir oyna soni (2–9) uchun
+bitta qator, har biri vergul bilan ajratilgan ustun balandliklari bilan
+to'ldiriladi (masalan `1, 2` — to'liq balandlikdagi bitta ustun yonida ikkita
+oynali ustun). Preset greenTile'ga saqlanadi va darhol joriy ish stoliga
+tayinlanadi.
+
+### Kafel ichiga sig'dirish
+
+**Kafel ichiga sig'dirish** yoniq bo'lganda har bir joylashtirilgan oyna
+monitorning to'liq foydali maydoniga joylanadi, so'ng butunlay kichraytirilib
+kafelning o'rtasiga qo'yiladi. Sarlavha va mazmun to'liq ko'rinadi — hech narsa
+qirqilmaydi. Kliklar, sudrab tashlash va sichqoncha g'ildiragi oynaga to'g'ri
+koordinatalar bilan uzatiladi, shu sababli kichraytirilgan oyna oddiy oyna kabi
+ishlaydi.
+
+Buning uchun kichik yordamchi Cinnamon kengaytmasi **cctv-fit@local**
+(`install.sh` orqali o'rnatiladi) va kirish ko'prigi uchun `python3-xlib` paketi
+kerak:
+
+```bash
+sudo apt install python3-xlib
+```
+
+`python3-xlib` bo'lmasa tugma ishlayveradi, lekin kichraytirilgan kafel ichidagi
+kliklar noto'g'ri joyga tushardi, shuning uchun uni o'rnating.
+
+### Haqiqiy oynalar tartibda
+
+Teng 2 × 2 (Equal grid) presetida to'rtta provayder veb-ilova oynasi, haqiqiy
+Cinnamon seansidan olingan surat:
+
+![To'rtta haqiqiy oyna 2x2 teng to'rda](screenshots/tiling-4-equal-grid.png)
+
+Xuddi shu to'rtta oyna **Kafel ichiga sig'dirish** yoniq holda — har bir oyna o'z
+ramkasi va mazmunini saqlab, kafelda kichraytirilgan va markazlashtirilgan:
+
+![To'rtta haqiqiy oyna «Kafel ichiga sig'dirish» bilan](screenshots/tiling-4-fit.png)
+
+Equal grid presetida oltita oyna (ikki ustun, har birida uchta), yana yoniq
+holda:
+
+![Oltita haqiqiy oyna «Kafel ichiga sig'dirish» bilan](screenshots/tiling-6-fit.png)
 
 ---
 
@@ -82,6 +150,7 @@ Interfeys tizim tiliga qarab avtomatik o'zgaradi
 | Python | 3.8+ | Mint'da o'rnatilgan |
 | PyGObject (GTK 3) | 3.24+ | Mint'da o'rnatilgan |
 | [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Avval o'rnatilishi kerak** |
+| `python3-xlib` | har qanday | Faqat **Kafel ichiga sig'dirish** tugmasi uchun |
 | `gettext` | ixtiyoriy | Faqat tarjimalarni kompilyatsiya qilish uchun |
 
 Python va GTK mavjudligini tekshiring:
@@ -315,6 +384,15 @@ Cinnamon ba'zan yangi `.desktop` fayllarni ishonchsiz deb belgilaydi. Belgini
 o'ng tugma bilan bosing va **Allow Launching** (Ishga tushirishga ruxsat) ni
 tanlang.
 
+**«Kafel ichiga sig'dirish» o'chirilgan yoki ishlamayapti**
+Yordamchi kengaytma o'rnatilmagan. Uni repozitoriydan o'rnating:
+
+```bash
+bash install.sh          # cctv-fit@local ni ham o'rnatadi
+```
+
+va `python3-xlib` mavjudligiga ishonch hosil qiling (`sudo apt install python3-xlib`).
+
 ---
 
 ## Loyiha tuzilmasi
@@ -323,6 +401,10 @@ tanlang.
 cinnamon-cctv-tiler/
 ├── main.py                    # GTK 3 dasturi
 ├── install.sh                 # o'rnatish / o'chirish
+├── fit-extension/             # yordamchi Cinnamon kengaytmasi (kafelga sig'dirish)
+│   ├── extension.js
+│   ├── fit-input.py           # Python-Xlib kirish ko'prigi
+│   └── metadata.json
 ├── cinnamon-cctv-tiler.png    # dastur ikonkasi (128×128)
 ├── po/                        # tarjima manbalari
 │   ├── cinnamon-cctv-tiler.pot
