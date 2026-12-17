@@ -211,6 +211,11 @@ class FitInput:
         ly = (ry - st["ay"] - st["ty"]) / st["sy"]
         return int(round(lx)), int(round(ly))
 
+    @staticmethod
+    def _mask(detail):
+        """The state mask for a held button, 1 -> Button1Mask, ... 9 -> Button9Mask."""
+        return (1 << (7 + detail)) if detail >= 1 else 0
+
     def _send_motion(self, win, ev, x, y, state):
         try:
             win.send_event(protocol.event.MotionNotify(
@@ -246,14 +251,16 @@ class FitInput:
             win = self._window(xid)
             self._focus(xid)
             x, y = self._local(st, ev.root_x, ev.root_y)
-            # Refresh Chrome's hover target before delivering the press.
-            self._send_motion(win, ev, x, y, ev.state)
-            self._send_button(win, ev, x, y, True, ev.state)
+            # Deliver a motion at the press point first, then the press, both
+            # with clean states. Chrome needs the position settled by a motion
+            # before it turns the press/release into a click.
+            self._send_motion(win, ev, x, y, 0)
+            self._send_button(win, ev, x, y, True, 0)
             if ev.detail in (4, 5):
                 # Wheel buttons are a full click in X: deliver the release too,
                 # Chrome only turns them into a wheel event when the click ends
                 # on the same window.
-                self._send_button(win, ev, x, y, False, ev.state)
+                self._send_button(win, ev, x, y, False, self._mask(ev.detail))
                 self.active = None
         elif ev.type == X.MotionNotify:
             if not self.active:
@@ -263,7 +270,8 @@ class FitInput:
             if win is None:
                 return
             x, y = self._local(st, ev.root_x, ev.root_y)
-            self._send_motion(win, ev, x, y, ev.state)
+            # A drag keeps Button1 held, so the motion carries that mask.
+            self._send_motion(win, ev, x, y, self._mask(1))
         elif ev.type == X.ButtonRelease:
             if not self.active:
                 return
@@ -275,7 +283,7 @@ class FitInput:
                 win = self.windows.get(xid)
                 if win is not None:
                     x, y = self._local(st, ev.root_x, ev.root_y)
-                    self._send_button(win, ev, x, y, False, ev.state)
+                    self._send_button(win, ev, x, y, False, self._mask(ev.detail))
 
     def cleanup(self, *_args):
         for xid in list(self.tracked):
