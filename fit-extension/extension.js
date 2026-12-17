@@ -179,11 +179,20 @@ function windowTileable(w) {
     }
     try {
         const tracker = Cinnamon.WindowTracker.get_default();
-        return w.get_wm_class() != null
+        const base = w.get_wm_class() != null
             && w.get_window_type() === Meta.WindowType.NORMAL
             && w.get_transient_for() == null
-            && w.allows_resize()
             && tracker.get_window_app(w) != null;
+        if (!base) {
+            return false;
+        }
+        // A maximised or fullscreen window is still one of our tiles: keep it
+        // in the tracked set so its tile survives while it fills the screen
+        // (returns on restore). Only a normal window must be resizable.
+        if (w.get_maximized() !== 0 || w.is_fullscreen()) {
+            return true;
+        }
+        return w.allows_resize();
     } catch (e) {
         return false;
     }
@@ -235,11 +244,12 @@ function hasTransition(actor) {
     }
 }
 
-function rectDiffers(f, r) {
-    return Math.abs(f.x - r[0]) > TOLERANCE
-        || Math.abs(f.y - r[1]) > TOLERANCE
-        || Math.abs(f.width - r[2]) > TOLERANCE
-        || Math.abs(f.height - r[3]) > TOLERANCE;
+function rectDiffers(f, r, tol) {
+    const t = tol || TOLERANCE;
+    return Math.abs(f.x - r[0]) > t
+        || Math.abs(f.y - r[1]) > t
+        || Math.abs(f.width - r[2]) > t
+        || Math.abs(f.height - r[3]) > t;
 }
 
 class CctvFitExtension {
@@ -317,11 +327,22 @@ class CctvFitExtension {
     _publishState() {
         const entries = [];
         for (const st of this._state.values()) {
-            if (!st.win || !st.frame || st.pending) {
+            // A window that is maximised, fullscreen, minimised or being
+            // restored is not scaled: it must NOT be in the input map, or the
+            // helper would remap its clicks to the tile and the user could no
+            // longer double-click its title bar to leave the fit.
+            if (!st.win || !st.frame || st.pending || st.released || st.restore) {
+                continue;
+            }
+            const w = st.win;
+            try {
+                if (w.minimized || w.get_maximized() !== 0 || w.is_fullscreen()) {
+                    continue;
+                }
+            } catch (e) {
                 continue;
             }
             try {
-                const w = st.win;
                 const actor = w.get_compositor_private();
                 if (!actor || (typeof actor.is_destroyed === "function" && actor.is_destroyed())) {
                     continue;
@@ -424,7 +445,11 @@ class CctvFitExtension {
         }
         if (w.minimized === true || w.get_maximized() !== 0 || w.is_fullscreen()) {
             if (st) {
-                this._release(seq, st);
+                // Maximised or fullscreen: let the window grow to the whole
+                // monitor so the user can see the edges the tile was hiding,
+                // but KEEP its tile so returning restores the fit.
+                st.released = true;
+                this._releaseTransform(st);
             }
             return;
         }
@@ -450,6 +475,27 @@ class CctvFitExtension {
             return;
         }
         st.win = w;
+        if (st.released) {
+            // Back from maximise/fullscreen. The window returns to the geometry
+            // it had before maximising — which is fit's full-area frame, not its
+            // tile. move_resize_frame is asynchronous and the window manager may
+            // override it for a frame or two, so re-place on every tick until
+            // the frame matches the tile, then fit normally.
+            st.released = false;
+            st.frame = null;
+            st.restore = [st.slot[0], st.slot[1], st.slot[2], st.slot[3]];
+            this._placeInSlot(w, st);
+        }
+        if (st.restore) {
+            if (rectDiffers(f, st.restore, 4)) {
+                // The frame has not settled on the tile yet: ask again.
+                this._placeInSlot(w, st);
+                return;
+            }
+            st.restore = null;
+            this._fit(w, st, area, actor);
+            return;
+        }
         if (st.pending) {
             if (rectDiffers(f, st.slot)) {
                 st.slot = [f.x, f.y, f.width, f.height];
@@ -519,6 +565,41 @@ class CctvFitExtension {
             actor.translation_x = tx;
             actor.translation_y = ty;
             actor.queue_redraw();
+        }
+    }
+
+    _releaseTransform(st) {
+        // Reset the actor scale/translation (so the window shows at its real
+        // size while maximised) but keep its tile in _state for later.
+        const w = st.win;
+        if (!w) {
+            return;
+        }
+        try {
+            const actor = w.get_compositor_private();
+            if (!actor || (typeof actor.is_destroyed === "function" && actor.is_destroyed())) {
+                return;
+            }
+            actor.scale_x = 1;
+            actor.scale_y = 1;
+            actor.translation_x = 0;
+            actor.translation_y = 0;
+            actor.queue_redraw();
+        } catch (e) {
+            // window closed
+        }
+    }
+
+    _placeInSlot(w, st) {
+        const slot = st.slot;
+        if (!slot || slot[2] < 1 || slot[3] < 1) {
+            return;
+        }
+        try {
+            w.move_resize_frame(false, slot[0], slot[1], slot[2], slot[3]);
+            w.move_frame(false, slot[0], slot[1]);
+        } catch (e) {
+            // window went away
         }
     }
 
