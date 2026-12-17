@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cinnamon CCTV Tiler 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 23:53+0300\n"
+"POT-Creation-Date: 2026-12-18 00:48+0300\n"
 "PO-Revision-Date: 2026-12-08 22:24+0300\n"
 "Last-Translator: Cinnamon CCTV Tiler\n"
 "Language-Team: Russian\n"
@@ -31,55 +31,55 @@ msgstr "Заголовок содержит"
 msgid "Application id"
 msgstr "Идентификатор приложения"
 
-#: main.py:665
+#: main.py:713
 msgid "CCTV-style window layout powered by greenTile"
 msgstr "Раскладка окон в стиле CCTV на основе greenTile"
 
-#: main.py:695
+#: main.py:744
 msgid "Automatic tiling"
 msgstr "Автоматическая раскладка"
 
-#: main.py:712
+#: main.py:771
 msgid "Fit into tiles"
 msgstr "Вписать в тайл"
 
-#: main.py:732
+#: main.py:796
 msgid "Layout (preset)"
 msgstr "Раскладка (пресет)"
 
-#: main.py:739
+#: main.py:803
 msgid "New preset…"
 msgstr "Новый пресет…"
 
-#: main.py:747
+#: main.py:811
 msgid "The layout is chosen automatically for any window count from 2 to 9."
 msgstr "Раскладка выбирается автоматически для любого числа окон от 2 до 9."
 
-#: main.py:761
+#: main.py:832
 msgid "Never tile"
 msgstr "Не размещать"
 
-#: main.py:764
+#: main.py:835
 msgid "These windows are never placed by greenTile."
 msgstr "Эти окна никогда не размещаются greenTile."
 
-#: main.py:774
+#: main.py:845
 msgid "Match method"
 msgstr "Способ сравнения"
 
-#: main.py:776
+#: main.py:847
 msgid "for example: firefox, nemo, xterm"
 msgstr "например: firefox, nemo, xterm"
 
-#: main.py:779
+#: main.py:850
 msgid "Add"
 msgstr "Добавить"
 
-#: main.py:795
+#: main.py:866
 msgid "The list is empty — every window is tiled."
 msgstr "Список пуст — размещаются все окна."
 
-#: main.py:819
+#: main.py:890
 msgid ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
@@ -87,150 +87,184 @@ msgstr ""
 "<b>Настройки greenTile не найдены.</b>\n"
 "Возможно, расширение не установлено."
 
-#: main.py:837
+#: main.py:908
 msgid "On — windows are placed automatically"
 msgstr "Включено — окна размещаются автоматически"
 
-#: main.py:841
+#: main.py:912
 msgid "Off — place windows by hand"
 msgstr "Выключено — окна размещаются вручную"
 
-#: main.py:850
-msgid "Companion extension is not installed"
-msgstr "Дополнительное расширение не установлено"
-
-#: main.py:852 main.py:1012
-msgid "On — the whole window fits inside its tile"
-msgstr "Вкл. — всё окно целиком помещается в свой тайл"
-
-#: main.py:854 main.py:1014
-msgid "Off — windows fill their tile at normal size"
-msgstr "Выкл. — окна заполняют тайл в обычном размере"
-
-#: main.py:878 main.py:991 main.py:1090
+#: main.py:940 main.py:1093 main.py:1190
 msgid "Could not update greenTile's layouts."
 msgstr "Не удалось обновить раскладки greenTile."
 
-#: main.py:904
+#: main.py:957
+msgid "Fit into tiles: not installed"
+msgstr "Вписывание в тайл выключено"
+
+#: main.py:960
+msgid "Companion extension is not installed"
+msgstr "Дополнительное расширение не установлено"
+
+#: main.py:963
+msgid "Fit into tiles: ON  —  click to turn off"
+msgstr "Вписать в тайл: ВКЛ  —  нажмите, чтобы выключить"
+
+#: main.py:965
+msgid "ON"
+msgstr "ВКЛ"
+
+#: main.py:966
+msgid "Every window shrinks as a whole so it fits inside its tile."
+msgstr "Вкл. — всё окно целиком помещается в свой тайл"
+
+#: main.py:968
+msgid "Fit into tiles: OFF  —  click to turn on"
+msgstr "Вписать в тайл: ВЫКЛ  —  нажмите, чтобы включить"
+
+#: main.py:970
+msgid "OFF"
+msgstr "ВЫКЛ"
+
+#: main.py:971
+msgid "Windows fill their tile at normal size."
+msgstr "Выкл. — окна заполняют тайл в обычном размере"
+
+#: main.py:982
+msgid "No layout information for this preset."
+msgstr "Нет сведений о раскладке для этого пресета."
+
+#: main.py:985
+msgid "This preset tiles: "
+msgstr "Этот пресет размещает: "
+
+#: main.py:986
+#, python-format
+msgid "%d windows → %s"
+msgstr "%d окон → %s"
+
+#: main.py:1006
 #, python-format
 msgid "Could not write greenTile's settings file: %s"
 msgstr "Не удалось записать файл настроек greenTile: %s"
 
-#: main.py:941
+#: main.py:1043
 msgid "Remove"
 msgstr "Удалить"
 
-#: main.py:968 main.py:1006
+#: main.py:1070 main.py:1111
 #, python-format
 msgid "Error: %s"
 msgstr "Ошибка: %s"
 
-#: main.py:975
+#: main.py:1077
 msgid "Enabled"
 msgstr "Включено"
 
-#: main.py:975
+#: main.py:1077
 msgid "Disabled"
 msgstr "Выключено"
 
-#: main.py:976
+#: main.py:1078
 msgid "Automatic tiling enabled"
 msgstr "Автоматическая раскладка включена"
 
-#: main.py:977
+#: main.py:1079
 msgid "Automatic tiling disabled"
 msgstr "Автоматическая раскладка выключена"
 
-#: main.py:987 main.py:1022 main.py:1071 main.py:1110 main.py:1125
+#: main.py:1089 main.py:1122 main.py:1171 main.py:1210 main.py:1225
 msgid "Could not read greenTile's settings file."
 msgstr "Не удалось прочитать файл настроек greenTile."
 
-#: main.py:998
+#: main.py:1101
 #, python-format
 msgid "Layout: %s"
 msgstr "Раскладка: %s"
 
-#: main.py:999
+#: main.py:1102
 #, python-format
 msgid "Layout selected: %s"
 msgstr "Раскладка выбрана: %s"
 
-#: main.py:1015 main.py:1016
+#: main.py:1116 main.py:1117
 msgid "Fit to tile enabled"
 msgstr "Вписывание в тайл включено"
 
-#: main.py:1015 main.py:1017
+#: main.py:1116 main.py:1118
 msgid "Fit to tile disabled"
 msgstr "Вписывание в тайл выключено"
 
-#: main.py:1024
+#: main.py:1124
 msgid "New preset"
 msgstr "Новый пресет"
 
-#: main.py:1025
+#: main.py:1125
 msgid "Cancel"
 msgstr "Отмена"
 
-#: main.py:1026
+#: main.py:1126
 msgid "Create"
 msgstr "Создать"
 
-#: main.py:1032
+#: main.py:1132
 msgid "Preset name"
 msgstr "Имя пресета"
 
-#: main.py:1035
+#: main.py:1135
 msgid "for example: Grid 3 x 2"
 msgstr "например: сетка 3 x 2"
 
-#: main.py:1040
+#: main.py:1140
 msgid "Columns: how many windows stack in each column, e.g. 1, 2"
 msgstr "Столбцы: сколько окон в каждом столбце, например 1, 2"
 
-#: main.py:1050
+#: main.py:1150
 #, python-format
 msgid "%d windows"
 msgstr "%d окон"
 
-#: main.py:1079
+#: main.py:1179
 msgid "Enter a preset name."
 msgstr "Введите имя пресета."
 
-#: main.py:1081
+#: main.py:1181
 msgid "Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns)."
-msgstr "В каждой строке нужны числа от 1 до 4, например 2, 2 (не более 20 столбцов)."
+msgstr ""
+"В каждой строке нужны числа от 1 до 4, например 2, 2 (не более 20 столбцов)."
 
-#: main.py:1083
+#: main.py:1183
 msgid "The 2-window row is required."
 msgstr "Строка для 2 окон обязательна."
 
-#: main.py:1085
+#: main.py:1185
 msgid "greenTile's presets setting is corrupt; it was not changed."
 msgstr "Настройка пресетов greenTile повреждена; она не изменена."
 
-#: main.py:1093
+#: main.py:1193
 msgid "Could not write greenTile's settings file."
 msgstr "Не удалось записать файл настроек greenTile."
 
-#: main.py:1099 main.py:1100
+#: main.py:1199 main.py:1200
 #, python-format
 msgid "Preset created: %s"
 msgstr "Пресет создан: %s"
 
-#: main.py:1106
+#: main.py:1206
 msgid "Enter some text."
 msgstr "Введите текст."
 
-#: main.py:1114
+#: main.py:1214
 msgid "That entry is already in the list."
 msgstr "Эта запись уже есть в списке."
 
-#: main.py:1121
+#: main.py:1221
 #, python-format
 msgid "Added: %s"
 msgstr "Добавлено: %s"
 
-#: main.py:1136
+#: main.py:1236
 #, python-format
 msgid "Removed: %s"
 msgstr "Удалено: %s"

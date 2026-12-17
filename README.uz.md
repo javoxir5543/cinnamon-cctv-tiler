@@ -27,14 +27,17 @@ kichiklari" ko'rinishidagi toza to'rga joylashadi.
 
 Bitta oyna to'rtta bo'limdan iborat (yuqoridan pastga):
 
-1. **Avtomatik yopishtirish** — izohli tugma va uning ostida holat satri
+1. **Kafelga sig'dirish** — asosiy funksiya, eng yuqorida: katta tugma, bir
+   bosishda yoqiladi/o'chiriladi va holatini ko'rsatadi (YONIQ / O'CHIQ). Yoniq
+   bo'lganda har bir oyna butunlay kichraytiriladi, shunda sarlavha satri bilan
+   birga kafelga chetlaridan qirqilmasdan to'liq sig'adi.
+2. **Avtomatik yopishtirish** — izohli tugma va uning ostida holat satri
    («Yoniq — oynalar avtomatik joylashtiriladi»: yoqilganda yashil, o'chirilganda
    qizil).
-2. **Kafel ichiga sig'dirish** — tugma; har bir joylashtirilgan oynani butunlay
-   kichraytiradi, shunda oyna chetlaridan qirqilmasdan kafelga to'liq sig'adi.
 3. **Tartib (preset)** — greenTile'da saqlangan presetlar ro'yxati (jumladan
-   o'rnatilgan **Equal grid**) va dastur ichida yangi preset yaratish uchun
-   **Yangi preset…** tugmasi.
+   o'rnatilgan **Equal grid**), **Yangi preset…** tugmasi va tanlangan preset
+   nima qilishini oddiy tilda tushuntiruvchi satr — har bir oyna soni uchun
+   bittadan, masalan «2 oyna → 1 + 1, 3 oyna → 1 + 2, …».
 4. **Tegmaslik kerak** — kiritish satri (taqqoslash usuli ro'yxati, matn maydoni
    va **Qo'shish** tugmasi) va mavjud qoidalar ro'yxati. Har bir qoida o'z
    matnini, ostida taqqoslash usulini va o'ng tomonda o'chirish tugmasini
@@ -64,9 +67,9 @@ kengaytmasi uchun kichik boshqaruv paneli. Hammasi bitta oynadan bajariladi:
 
 | Bo'lim | Vazifasi |
 | --- | --- |
+| **Kafelga sig'dirish** (katta tugma) | Bir bosishda: har bir oyna butunlay kichrayib kafelga sig'adi |
 | **Avtomatik yopishtirish** (tugma) | greenTile kengaytmasini yoqadi yoki o'chiradi |
-| **Kafel ichiga sig'dirish** (tugma) | Har bir oynani butunlay kichraytirib, kafelga to'liq sig'diradi |
-| **Tartib (preset)** | Faol presetni tanlaydi yoki yangisini yaratadi |
+| **Tartib (preset)** | Faol presetni tanlaydi, yangisini yaratadi va nima qilishini tushuntiradi |
 | **Tegmaslik kerak** | greenTile istisnolar ro'yxatini boshqaradi — qoida qo'shish va o'chirish |
 
 O'zgarishlar to'g'ridan-to'g'ri greenTile'ning o'z sozlamalar fayliga yoziladi,
@@ -79,7 +82,9 @@ Interfeys tizim tiliga qarab avtomatik o'zgaradi
 ### Presetlar
 
 **Tartib (preset)** ro'yxati greenTile'da saqlangan barcha presetlarni
-ko'rsatadi. O'rnatilgan **Equal grid** preseti doim mavjud:
+ko'rsatadi, ostidagi satr esa tanlangan preset nima qilishini oddiy tilda
+tushuntiradi — har bir oyna soni uchun bittadan. O'rnatilgan **Equal grid**
+preseti doim mavjud:
 
 | Oynalar | Tartib |
 | --- | --- |
@@ -103,14 +108,17 @@ to'ldiriladi (masalan `1, 2` — to'liq balandlikdagi bitta ustun yonida ikkita
 oynali ustun). Preset greenTile'ga saqlanadi va darhol joriy ish stoliga
 tayinlanadi.
 
-### Kafel ichiga sig'dirish
+### Kafelga sig'dirish
 
-**Kafel ichiga sig'dirish** yoniq bo'lganda har bir joylashtirilgan oyna
-monitorning to'liq foydali maydoniga joylanadi, so'ng butunlay kichraytirilib
-kafelning o'rtasiga qo'yiladi. Sarlavha va mazmun to'liq ko'rinadi — hech narsa
-qirqilmaydi. Kliklar, sudrab tashlash va sichqoncha g'ildiragi oynaga to'g'ri
-koordinatalar bilan uzatiladi, shu sababli kichraytirilgan oyna oddiy oyna kabi
-ishlaydi.
+Oynaning yuqorisidagi katta **Kafelga sig'dirish** tugmasi — dasturning asosiy
+funksiyasi: bir bosishda yonadi, yana bir bosishda o'chadi, tugma va uning holat
+satri doim haqiqiy holatni ko'rsatadi. Yoniq bo'lganda har bir joylashtirilgan
+oyna monitorning to'liq foydali maydoniga joylanadi, so'ng butunlay
+kichraytirilib kafelning o'rtasiga qo'yiladi. Sarlavha va mazmun to'liq
+ko'rinadi — hech narsa qirqilmaydi. Kliklar, sudrab tashlash va sichqoncha
+g'ildiragi oynaga to'g'ri koordinatalar bilan uzatiladi, shu sababli
+kichraytirilgan oyna oddiy oyna kabi ishlaydi (bitta va ikki marta bosish,
+sudrash va aylantirish ishlaydi).
 
 Buning uchun kichik yordamchi Cinnamon kengaytmasi **cctv-fit@local**
 (`install.sh` orqali o'rnatiladi) va kirish ko'prigi uchun `python3-xlib` paketi

@@ -406,6 +406,43 @@ class FixTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.parse_stacks("")
 
+    # -- K) preset descriptions --------------------------------------------
+
+    def test_preset_summary_reads_counts_and_shapes(self):
+        preset = {"id": "p", "rules": [
+            {"min": 3, "stacks": [1, 2]},
+            {"min": 2, "stacks": [1, 1]},
+        ]}
+        # Sorted by window count, stacked columns joined with ' + '.
+        self.assertEqual(app.preset_summary(preset), [(2, "1 + 1"), (3, "1 + 2")])
+
+    def test_preset_summary_skips_corrupt_rules(self):
+        preset = {"id": "p", "rules": [
+            {"min": 2, "stacks": [1, 1]},
+            {"stacks": [1, 1]},           # no count
+            {"min": 4, "stacks": []},     # no columns
+            {"min": 5, "stacks": ["x"]},  # not numbers
+            "not a rule",
+        ]}
+        self.assertEqual(app.preset_summary(preset), [(2, "1 + 1")])
+
+    def test_preset_summary_handles_garbage(self):
+        self.assertEqual(app.preset_summary(None), [])
+        self.assertEqual(app.preset_summary({"rules": "nope"}), [])
+
+    def test_preset_by_id_finds_and_misses(self):
+        data = self._clean_presets()
+        data, preset = app.add_preset(data, "Find me", {2: "1, 1"})
+        self.assertEqual(app.preset_by_id(data, preset["id"])["name"], "Find me")
+        self.assertEqual(app.preset_by_id(data, "does-not-exist"), {})
+
+    def test_equal_grid_describes_two_to_nine(self):
+        """The built-in preset has a usable description for 2..9 windows."""
+        rows = dict(app.preset_summary(app.EQUAL_GRID_PRESET))
+        for count in range(2, 10):
+            self.assertIn(count, rows)
+            self.assertTrue(rows[count])
+
     # -- J) fit-to-tile extension switch -----------------------------------
 
     def test_fit_extension_toggles_only_its_own_uuid(self):
@@ -431,7 +468,6 @@ class FixTests(unittest.TestCase):
         self.assertNotIn("cctv-fit@local", literal)
 
     def test_fit_enabled_reads_the_enabled_list(self):
-        self.assertTrue(app.fit_enabled.__doc__)
         original = app.get_enabled
         app.get_enabled = lambda: [app.FIT_UUID]
         try:

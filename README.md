@@ -26,13 +26,16 @@ they snap into a clean master-and-slaves grid automatically.
 
 The single window holds four sections stacked vertically:
 
-1. **Automatic tiling** — a labelled switch with a live status line beneath it
+1. **Fit into tiles** — the headline feature, at the top: a large button that
+   switches on and off with a single click and reports its state (ON / OFF).
+   When it is on, every window is shrunk as a whole so the entire window —
+   title bar included — fits inside its tile without cropping.
+2. **Automatic tiling** — a labelled switch with a live status line beneath it
    ("On — windows are placed automatically", green when on, red when off).
-2. **Fit into tiles** — a switch that scales every tiled window down as a whole
-   so the full window (title bar included) fits inside its tile without cropping.
 3. **Layout (preset)** — a dropdown listing the preset greenTile has stored
-   (including the built-in **Equal grid**), plus a **New preset…** button that
-   creates a preset right inside the app.
+   (including the built-in **Equal grid**), a **New preset…** button, and a
+   plain-language line that describes what the selected preset does — one entry
+   per window count, for example "2 windows → 1 + 1, 3 windows → 1 + 2, …".
 4. **Never tile** — an entry row (a match-method dropdown, a text field and an
    **Add** button) above a list of existing rules. Each rule shows its text with
    the match method underneath, and a close button on the right to remove it.
@@ -63,9 +66,9 @@ things, all from one window:
 
 | Section | Purpose |
 | --- | --- |
+| **Fit into tiles** (big button) | One click: every window shrinks as a whole so it fits inside its tile |
 | **Automatic tiling** (switch) | Turns the greenTile extension on or off |
-| **Fit into tiles** (switch) | Scales each tiled window so the whole window fits inside its tile |
-| **Layout (preset)** | Picks the active preset, or creates a new one |
+| **Layout (preset)** | Picks the active preset, creates a new one, and explains what it does |
 | **Never tile** | Manages the greenTile exclusion list — add and remove app rules |
 
 Changes are written straight into greenTile's own settings file, so they take
@@ -76,8 +79,9 @@ The interface follows your system language automatically
 
 ### Presets
 
-The **Layout (preset)** dropdown lists every preset greenTile has stored. The
-app always keeps the built-in **Equal grid** preset available:
+The **Layout (preset)** dropdown lists every preset greenTile has stored and,
+right below it, spells out what the selected one does — one entry per window
+count. The app always keeps the built-in **Equal grid** preset available:
 
 | Windows | Layout |
 | --- | --- |
@@ -102,11 +106,14 @@ greenTile and assigned to the current workspace right away.
 
 ### Fit into tiles
 
-With **Fit into tiles** on, each tiled window is laid out at the monitor's full
-usable area and then scaled down as a whole and centred in its tile. Title bar
-and content stay fully visible, letterboxed in tall or narrow tiles — nothing
-is cropped. Clicks, drags and the mouse wheel are routed back to the window at
-the right coordinates, so a scaled window behaves like a normal one.
+The **Fit into tiles** button at the top of the window is the app's headline
+feature: one click turns it on, another turns it off, and the button plus its
+state line always show the real state. With it on, each tiled window is laid out
+at the monitor's full usable area and then scaled down as a whole and centred in
+its tile. Title bar and content stay fully visible, letterboxed in tall or
+narrow tiles — nothing is cropped. Clicks, drags and the mouse wheel are routed
+back to the window at the right coordinates, so a scaled window behaves like a
+normal one (single click, double-click, drag and scroll all work).
 
 Fit needs the small companion Cinnamon extension **cctv-fit@local** (installed
 by `install.sh`) and the `python3-xlib` package for the input bridge:
@@ -115,7 +122,7 @@ by `install.sh`) and the `python3-xlib` package for the input bridge:
 sudo apt install python3-xlib
 ```
 
-Without `python3-xlib` the switch still works, but clicks inside a scaled tile
+Without `python3-xlib` the button still works, but clicks inside a scaled tile
 would land at the wrong place, so install it.
 
 ### Real windows, tiled

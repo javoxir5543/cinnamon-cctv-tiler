@@ -315,6 +315,50 @@ def list_presets(data):
     return out
 
 
+def preset_by_id(data, preset_id):
+    """The stored preset dict with this id, or {} when it is missing."""
+    raw = value_of(data, "presets", "[]")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except Exception:
+            return {}
+    for p in raw if isinstance(raw, list) else []:
+        if isinstance(p, dict) and p.get("id") == preset_id:
+            return p
+    return {}
+
+
+def preset_summary(preset):
+    """One plain-language line per window count for a preset.
+
+    Returns a list of the form [(count, '1 + 2'), ...] built from the preset's
+    rules: each rule's stacks read as "1 + 2 + 2" (how many windows sit in each
+    column). A corrupt rule is skipped rather than raising.
+    """
+    rules = preset.get("rules") if isinstance(preset, dict) else None
+    if not isinstance(rules, list):
+        return []
+    out = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            continue
+        try:
+            count = int(rule["min"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        stacks = rule.get("stacks")
+        if not isinstance(stacks, list) or not stacks:
+            continue
+        try:
+            cells = [int(s) for s in stacks]
+        except (TypeError, ValueError):
+            continue
+        out.append((count, " + ".join(str(c) for c in cells)))
+    out.sort(key=lambda item: item[0])
+    return out
+
+
 EQUAL_GRID_PRESET = {
     "id": "equal_grid",
     "name": "Equal grid (4/6/8)",
@@ -625,6 +669,10 @@ CSS = """
 .status-on  { color: #4caf50; font-weight: bold; }
 .status-off { color: #e57373; font-weight: bold; }
 .row-kind   { font-size: 10px; opacity: 0.6; }
+.fit-button { font-size: 15px; font-weight: bold; }
+.fit-button-on  { background: #2e7d32; color: #ffffff; }
+.fit-button-off { background: alpha(currentColor, 0.12); }
+.preset-desc { font-size: 11px; opacity: 0.75; }
 """
 
 
@@ -672,6 +720,7 @@ class CctvTiler(Gtk.Window):
         box.set_margin_end(18)
         box.set_margin_bottom(18)
 
+        box.pack_start(self._fit_card(), False, False, 0)
         box.pack_start(self._power_card(), False, False, 0)
         box.pack_start(self._preset_card(), False, False, 0)
         box.pack_start(self._exclusion_card(), True, True, 0)
@@ -706,24 +755,39 @@ class CctvTiler(Gtk.Window):
         row.pack_start(labels, True, True, 0)
         row.pack_start(self.switch, False, False, 0)
         frame.pack_start(row, False, False, 0)
-
-        fit_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        fit_labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        fit_name = Gtk.Label(label=_("Fit into tiles"), xalign=0)
-        fit_name.get_style_context().add_class("win-title")
-        self.lbl_fit = Gtk.Label(xalign=0)
-        self.lbl_fit.get_style_context().add_class("win-sub")
-        fit_labels.pack_start(fit_name, False, False, 0)
-        fit_labels.pack_start(self.lbl_fit, False, False, 0)
-
-        self.fit_switch = Gtk.Switch()
-        self.fit_switch.set_valign(Gtk.Align.CENTER)
-        self.fit_switch.connect("state-set", self._on_fit)
-
-        fit_row.pack_start(fit_labels, True, True, 0)
-        fit_row.pack_start(self.fit_switch, False, False, 0)
-        frame.pack_start(fit_row, False, False, 0)
         return frame
+
+    def _fit_card(self):
+        """A prominent card whose big button switches fit-to-tile on and off.
+
+        This is the app's headline feature, so it gets its own card and a full
+        labelled button (ON / OFF) rather than a small switch: one click and the
+        whole app shrinks to fit inside its tile.
+        """
+        frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        frame.get_style_context().add_class("card")
+
+        head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        title = Gtk.Label(label=_("Fit into tiles"), xalign=0)
+        title.get_style_context().add_class("win-title")
+        self.lbl_fit_state = Gtk.Label(xalign=1)
+        self.lbl_fit_state.get_style_context().add_class("win-sub")
+        head.pack_start(title, True, True, 0)
+        head.pack_start(self.lbl_fit_state, False, False, 0)
+
+        self.btn_fit = Gtk.Button()
+        self.btn_fit.get_style_context().add_class("fit-button")
+        self.btn_fit.set_size_request(-1, 44)
+        self.btn_fit.connect("clicked", self._on_fit_button)
+
+        self.lbl_fit = Gtk.Label(xalign=0, wrap=True)
+        self.lbl_fit.get_style_context().add_class("win-sub")
+
+        frame.pack_start(head, False, False, 0)
+        frame.pack_start(self.btn_fit, False, False, 0)
+        frame.pack_start(self.lbl_fit, False, False, 0)
+        return frame
+
 
     def _preset_card(self):
         frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -749,10 +813,17 @@ class CctvTiler(Gtk.Window):
         )
         hint.get_style_context().add_class("win-sub")
 
+        # What the selected preset actually does, one line per window count.
+        self.lbl_preset = Gtk.Label(xalign=0, wrap=True)
+        self.lbl_preset.get_style_context().add_class("preset-desc")
+        self.lbl_preset.set_selectable(True)
+
         frame.pack_start(name, False, False, 0)
         frame.pack_start(combo_row, False, False, 0)
+        frame.pack_start(self.lbl_preset, False, False, 0)
         frame.pack_start(hint, False, False, 0)
         return frame
+
 
     def _exclusion_card(self):
         frame = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -819,7 +890,7 @@ class CctvTiler(Gtk.Window):
                 _("<b>greenTile settings not found.</b>\nThe extension may not be installed.")
             )
             self.switch.set_sensitive(False)
-            self.fit_switch.set_sensitive(False)
+            self.btn_fit.set_sensitive(False)
             self.combo.set_sensitive(False)
             self.btn_new_preset.set_sensitive(False)
             self._loading = False
@@ -842,16 +913,7 @@ class CctvTiler(Gtk.Window):
             ctx.remove_class("status-on")
             ctx.add_class("status-off")
 
-        fit_on = fit_enabled()
-        fit_ok = fit_available()
-        self.fit_switch.set_sensitive(fit_ok)
-        self.fit_switch.set_active(fit_on)
-        if not fit_ok:
-            self.lbl_fit.set_text(_("Companion extension is not installed"))
-        elif fit_on:
-            self.lbl_fit.set_text(_("On — the whole window fits inside its tile"))
-        else:
-            self.lbl_fit.set_text(_("Off — windows fill their tile at normal size"))
+        self._sync_fit_button(fit_enabled(), fit_available())
 
         presets = list_presets(self.settings)
         ids = [p[0] for p in presets]
@@ -881,8 +943,48 @@ class CctvTiler(Gtk.Window):
         self.combo.set_sensitive(bool(presets))
         self.btn_new_preset.set_sensitive(True)
 
+        self._update_preset_description()
         self._rebuild_exclusions()
         self._loading = False
+
+    def _sync_fit_button(self, on, available):
+        """Update the big fit button and its state line from the real state."""
+        self.btn_fit.set_sensitive(available)
+        ctx = self.btn_fit.get_style_context()
+        ctx.remove_class("fit-button-on")
+        ctx.remove_class("fit-button-off")
+        if not available:
+            self.btn_fit.set_label(_("Fit into tiles: not installed"))
+            ctx.add_class("fit-button-off")
+            self.lbl_fit_state.set_text("")
+            self.lbl_fit.set_text(_("Companion extension is not installed"))
+            return
+        if on:
+            self.btn_fit.set_label(_("Fit into tiles: ON  —  click to turn off"))
+            ctx.add_class("fit-button-on")
+            self.lbl_fit_state.set_text(_("ON"))
+            self.lbl_fit.set_text(_("Every window shrinks as a whole so it fits inside its tile."))
+        else:
+            self.btn_fit.set_label(_("Fit into tiles: OFF  —  click to turn on"))
+            ctx.add_class("fit-button-off")
+            self.lbl_fit_state.set_text(_("OFF"))
+            self.lbl_fit.set_text(_("Windows fill their tile at normal size."))
+
+    def _update_preset_description(self):
+        """Show what the selected preset does, one line per window count."""
+        if self.settings is None:
+            self.lbl_preset.set_text("")
+            return
+        pid = self.combo.get_active_id()
+        preset = preset_by_id(self.settings, pid)
+        rows = preset_summary(preset)
+        if not rows:
+            self.lbl_preset.set_text(_("No layout information for this preset."))
+            return
+        self.lbl_preset.set_text(
+            _("This preset tiles: ") + ", ".join(
+                _("%d windows → %s") % (c, shape) for c, shape in rows))
+
 
     def _fresh(self):
         """Reload greenTile's file before every write so we never overwrite newer changes.
@@ -994,28 +1096,26 @@ class CctvTiler(Gtk.Window):
             return
         self.cfg["preset"] = pid
         save_config(self.cfg)
+        self._update_preset_description()
         label = dict(list_presets(self.settings)).get(pid, pid)
         self._say(_("Layout: %s") % label)
         notify(APP_NAME, _("Layout selected: %s") % label)
 
-    def _on_fit(self, _switch, state):
+    def _on_fit_button(self, _button):
+        """One-click fit toggle: flip whatever the real state currently is."""
         if self._loading:
-            return False
-        ok, out = set_fit_extension(state)
+            return
+        target = not fit_enabled()
+        ok, out = set_fit_extension(target)
         if not ok:
             self._say(_("Error: %s") % out.strip(), error=True)
-            # Returning True makes GTK revert the switch to the real state.
-            return True
-        self.cfg["fit"] = state
+            return
+        self.cfg["fit"] = target
         save_config(self.cfg)
-        if state:
-            self.lbl_fit.set_text(_("On — the whole window fits inside its tile"))
-        else:
-            self.lbl_fit.set_text(_("Off — windows fill their tile at normal size"))
-        self._say(_("Fit to tile enabled") if state else _("Fit to tile disabled"))
-        notify(APP_NAME, _("Fit to tile enabled") if state
+        self._sync_fit_button(target, fit_available())
+        self._say(_("Fit to tile enabled") if target else _("Fit to tile disabled"))
+        notify(APP_NAME, _("Fit to tile enabled") if target
                else _("Fit to tile disabled"))
-        return False
 
     def _on_new_preset(self, _widget):
         if not self._fresh():

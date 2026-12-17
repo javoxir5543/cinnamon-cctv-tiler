@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 23:53+0300\n"
+"POT-Creation-Date: 2026-12-18 00:48+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,204 +33,237 @@ msgstr ""
 msgid "Application id"
 msgstr ""
 
-#: main.py:665
+#: main.py:713
 msgid "CCTV-style window layout powered by greenTile"
 msgstr ""
 
-#: main.py:695
+#: main.py:744
 msgid "Automatic tiling"
 msgstr ""
 
-#: main.py:712
+#: main.py:771
 msgid "Fit into tiles"
 msgstr ""
 
-#: main.py:732
+#: main.py:796
 msgid "Layout (preset)"
 msgstr ""
 
-#: main.py:739
+#: main.py:803
 msgid "New preset…"
 msgstr ""
 
-#: main.py:747
+#: main.py:811
 msgid "The layout is chosen automatically for any window count from 2 to 9."
 msgstr ""
 
-#: main.py:761
+#: main.py:832
 msgid "Never tile"
 msgstr ""
 
-#: main.py:764
+#: main.py:835
 msgid "These windows are never placed by greenTile."
 msgstr ""
 
-#: main.py:774
+#: main.py:845
 msgid "Match method"
 msgstr ""
 
-#: main.py:776
+#: main.py:847
 msgid "for example: firefox, nemo, xterm"
 msgstr ""
 
-#: main.py:779
+#: main.py:850
 msgid "Add"
 msgstr ""
 
-#: main.py:795
+#: main.py:866
 msgid "The list is empty — every window is tiled."
 msgstr ""
 
-#: main.py:819
+#: main.py:890
 msgid ""
 "<b>greenTile settings not found.</b>\n"
 "The extension may not be installed."
 msgstr ""
 
-#: main.py:837
+#: main.py:908
 msgid "On — windows are placed automatically"
 msgstr ""
 
-#: main.py:841
+#: main.py:912
 msgid "Off — place windows by hand"
 msgstr ""
 
-#: main.py:850
-msgid "Companion extension is not installed"
-msgstr ""
-
-#: main.py:852 main.py:1012
-msgid "On — the whole window fits inside its tile"
-msgstr ""
-
-#: main.py:854 main.py:1014
-msgid "Off — windows fill their tile at normal size"
-msgstr ""
-
-#: main.py:878 main.py:991 main.py:1090
+#: main.py:940 main.py:1093 main.py:1190
 msgid "Could not update greenTile's layouts."
 msgstr ""
 
-#: main.py:904
+#: main.py:957
+msgid "Fit into tiles: not installed"
+msgstr ""
+
+#: main.py:960
+msgid "Companion extension is not installed"
+msgstr ""
+
+#: main.py:963
+msgid "Fit into tiles: ON  —  click to turn off"
+msgstr ""
+
+#: main.py:965
+msgid "ON"
+msgstr ""
+
+#: main.py:966
+msgid "Every window shrinks as a whole so it fits inside its tile."
+msgstr ""
+
+#: main.py:968
+msgid "Fit into tiles: OFF  —  click to turn on"
+msgstr ""
+
+#: main.py:970
+msgid "OFF"
+msgstr ""
+
+#: main.py:971
+msgid "Windows fill their tile at normal size."
+msgstr ""
+
+#: main.py:982
+msgid "No layout information for this preset."
+msgstr ""
+
+#: main.py:985
+msgid "This preset tiles: "
+msgstr ""
+
+#: main.py:986
+#, python-format
+msgid "%d windows → %s"
+msgstr ""
+
+#: main.py:1006
 #, python-format
 msgid "Could not write greenTile's settings file: %s"
 msgstr ""
 
-#: main.py:941
+#: main.py:1043
 msgid "Remove"
 msgstr ""
 
-#: main.py:968 main.py:1006
+#: main.py:1070 main.py:1111
 #, python-format
 msgid "Error: %s"
 msgstr ""
 
-#: main.py:975
+#: main.py:1077
 msgid "Enabled"
 msgstr ""
 
-#: main.py:975
+#: main.py:1077
 msgid "Disabled"
 msgstr ""
 
-#: main.py:976
+#: main.py:1078
 msgid "Automatic tiling enabled"
 msgstr ""
 
-#: main.py:977
+#: main.py:1079
 msgid "Automatic tiling disabled"
 msgstr ""
 
-#: main.py:987 main.py:1022 main.py:1071 main.py:1110 main.py:1125
+#: main.py:1089 main.py:1122 main.py:1171 main.py:1210 main.py:1225
 msgid "Could not read greenTile's settings file."
 msgstr ""
 
-#: main.py:998
+#: main.py:1101
 #, python-format
 msgid "Layout: %s"
 msgstr ""
 
-#: main.py:999
+#: main.py:1102
 #, python-format
 msgid "Layout selected: %s"
 msgstr ""
 
-#: main.py:1015 main.py:1016
+#: main.py:1116 main.py:1117
 msgid "Fit to tile enabled"
 msgstr ""
 
-#: main.py:1015 main.py:1017
+#: main.py:1116 main.py:1118
 msgid "Fit to tile disabled"
 msgstr ""
 
-#: main.py:1024
+#: main.py:1124
 msgid "New preset"
 msgstr ""
 
-#: main.py:1025
+#: main.py:1125
 msgid "Cancel"
 msgstr ""
 
-#: main.py:1026
+#: main.py:1126
 msgid "Create"
 msgstr ""
 
-#: main.py:1032
+#: main.py:1132
 msgid "Preset name"
 msgstr ""
 
-#: main.py:1035
+#: main.py:1135
 msgid "for example: Grid 3 x 2"
 msgstr ""
 
-#: main.py:1040
+#: main.py:1140
 msgid "Columns: how many windows stack in each column, e.g. 1, 2"
 msgstr ""
 
-#: main.py:1050
+#: main.py:1150
 #, python-format
 msgid "%d windows"
 msgstr ""
 
-#: main.py:1079
+#: main.py:1179
 msgid "Enter a preset name."
 msgstr ""
 
-#: main.py:1081
+#: main.py:1181
 msgid "Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns)."
 msgstr ""
 
-#: main.py:1083
+#: main.py:1183
 msgid "The 2-window row is required."
 msgstr ""
 
-#: main.py:1085
+#: main.py:1185
 msgid "greenTile's presets setting is corrupt; it was not changed."
 msgstr ""
 
-#: main.py:1093
+#: main.py:1193
 msgid "Could not write greenTile's settings file."
 msgstr ""
 
-#: main.py:1099 main.py:1100
+#: main.py:1199 main.py:1200
 #, python-format
 msgid "Preset created: %s"
 msgstr ""
 
-#: main.py:1106
+#: main.py:1206
 msgid "Enter some text."
 msgstr ""
 
-#: main.py:1114
+#: main.py:1214
 msgid "That entry is already in the list."
 msgstr ""
 
-#: main.py:1121
+#: main.py:1221
 #, python-format
 msgid "Added: %s"
 msgstr ""
 
-#: main.py:1136
+#: main.py:1236
 #, python-format
 msgid "Removed: %s"
 msgstr ""
