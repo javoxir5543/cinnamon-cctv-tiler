@@ -475,6 +475,14 @@ class FixTests(unittest.TestCase):
         finally:
             app.get_enabled = original
 
+    def test_fit_extension_fits_a_lone_tiled_window(self):
+        """A lone window in greenTile's center/fill mode is fitted too."""
+        path = os.path.join(HERE, os.pardir, "fit-extension", "extension.js")
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertNotIn("windows.length < 2", src)
+        self.assertIn("loneWindowTiled(settings)", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

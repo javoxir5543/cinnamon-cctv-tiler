@@ -92,6 +92,18 @@ function autoTilingActive(settings) {
     return false;
 }
 
+function loneWindowTiled(settings) {
+    // Whether greenTile tiles a lone window at all: its singleWindowMode
+    // places one in 'center' (the schema default) and 'fill' modes, and
+    // leaves it untouched in 'leave' (or any unknown value).
+    const entry = settings ? settings.singleWindowMode : null;
+    if (!entry || typeof entry !== "object") {
+        return false;
+    }
+    const mode = "value" in entry ? entry.value : entry.default;
+    return mode === "center" || mode === "fill";
+}
+
 function exclusionRows(settings) {
     let rows = parseValue(valueOf(settings, "exclusions", "[]"), []);
     if (!Array.isArray(rows)) {
@@ -407,7 +419,8 @@ class CctvFitExtension {
                 // wrapper disappeared mid-tick
             }
         }
-        if (windows.length < 2) {
+        if (windows.length === 0
+            || (windows.length === 1 && !loneWindowTiled(settings))) {
             this._releaseAll();
             return;
         }
