@@ -154,6 +154,28 @@ holda:
 
 ---
 
+## Windows 7–11 uchun port
+
+Windows uchun WinForms'dagi mahalliy versiya [`windows/`](windows/README.md)
+papkasida. U CCTV tartibining bir xil funksiyalarini — avtomatik joylashtirish,
+**Kafelga sig'dirish** (kompozitor masshtablash emas, oynalar o'lchamini
+o'zgartiradi), presetlar va **Tegmaslik kerak** istisnolar ro'yxati, bitta oynani
+joylashtirish hamda bildirishnomalar sohasidagi tugmalarni — Windows 7 (.NET
+Framework 4.x bilan), 8, 8.1, 10 va 11 uchun taqdim etadi. U Cinnamon va
+greenTile'ga bog'liq emas va o'z sozlamalarini
+`%APPDATA%\CCTV-Tiler\settings.json` faylida saqlaydi.
+
+```bat
+cd windows
+install.bat
+```
+
+Tayyor `windows/dist/CctvTiler.exe` ham qo'shilgan; `build.bat` uni .NET
+Framework'ning o'rnatilgan kompilyatori bilan qayta yig'adi (repo nusxasidan).
+Tafsilotlar, cheklovlar va testlar [`windows/README.md`](windows/README.md) faylida.
+
+---
+
 ## Talablar
 
 | Komponent | Versiya | Izoh |
@@ -426,6 +448,7 @@ cinnamon-cctv-tiler/
 ├── locale/                    # kompilyatsiya qilingan tarjimalar (.mo, generatsiya)
 ├── screenshots/
 ├── tests/                     # testlar to'plami (oddiy unittest)
+├── windows/                   # Windows 7–11 uchun mahalliy port (WinForms)
 ├── LICENSE
 ├── .gitignore
 ├── CONTRIBUTING.md            # hissa qo'shish qo'llanmasi

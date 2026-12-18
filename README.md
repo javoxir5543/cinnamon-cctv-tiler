@@ -147,6 +147,28 @@ Six windows in the Equal grid preset (two columns of three), again with Fit on:
 
 ---
 
+## Windows 7–11 port
+
+A native WinForms port for Windows lives in [`windows/`](windows/README.md). It
+brings the same CCTV tiling features — automatic tiling, **Fit into tiles**
+(with native window resizing rather than compositor scaling), presets and the
+**Never tile** exclusion list, lone-window placement and tray toggles — to
+Windows 7 (with .NET Framework 4.x), 8, 8.1, 10 and 11. It is independent of
+Cinnamon and greenTile and stores its own settings in
+`%APPDATA%\CCTV-Tiler\settings.json`.
+
+```bat
+cd windows
+install.bat
+```
+
+A prebuilt `windows/dist/CctvTiler.exe` is included; `build.bat` rebuilds it
+with the built-in .NET Framework compiler (from a repository checkout). See
+[`windows/README.md`](windows/README.md) for details, limitations and the test
+harness.
+
+---
+
 ## Requirements
 
 | Component | Version | Notes |
@@ -413,6 +435,7 @@ cinnamon-cctv-tiler/
 ├── locale/                    # compiled translations (.mo, generated)
 ├── screenshots/
 ├── tests/                     # test suite (plain unittest)
+├── windows/                   # native Windows 7–11 port (WinForms)
 ├── LICENSE
 ├── .gitignore
 ├── CONTRIBUTING.md            # how to contribute

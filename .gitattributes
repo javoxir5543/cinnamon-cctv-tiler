@@ -6,3 +6,8 @@
 # Binary assets must not be line-ending mangled.
 *.png  binary
 *.mo   binary
+
+# Windows assets and batch scripts.
+*.bat  text eol=crlf
+*.ico  binary
+*.exe  binary

@@ -149,6 +149,27 @@ sudo apt install python3-xlib
 
 ---
 
+## Порт для Windows 7–11
+
+Нативная версия для Windows на WinForms находится в [`windows/`](windows/README.md).
+Она переносит те же функции CCTV-раскладки — автоматическую раскладку, **Вписать
+в тайл** (окна изменяют размер, а не масштабируются композитором), пресеты и
+список **Не размещать**, размещение одинокого окна и переключатели в области
+уведомлений — на Windows 7 (с .NET Framework 4.x), 8, 8.1, 10 и 11. Версия не
+зависит от Cinnamon и greenTile и хранит свои настройки в
+`%APPDATA%\CCTV-Tiler\settings.json`.
+
+```bat
+cd windows
+install.bat
+```
+
+Готовый `windows/dist/CctvTiler.exe` уже включён; `build.bat` пересобирает его
+встроенным компилятором .NET Framework (из клона репозитория). Подробности,
+ограничения и тесты — в [`windows/README.md`](windows/README.md).
+
+---
+
 ## Требования
 
 | Компонент | Версия | Примечания |
@@ -419,6 +440,7 @@ cinnamon-cctv-tiler/
 ├── locale/                    # скомпилированные переводы (.mo, генерируются)
 ├── screenshots/
 ├── tests/                     # набор тестов (обычный unittest)
+├── windows/                   # нативный порт для Windows 7–11 (WinForms)
 ├── LICENSE
 ├── .gitignore
 ├── CONTRIBUTING.md            # как внести вклад

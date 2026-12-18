@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\TilerCore.cs" Link="TilerCore.cs" />
+    <Compile Include="..\Localization.cs" Link="Localization.cs" />
+    <EmbeddedResource Include="..\..\po\uz.po" LogicalName="cctv-tiler.uz.po" />
+    <EmbeddedResource Include="..\..\po\ru.po" LogicalName="cctv-tiler.ru.po" />
+  </ItemGroup>
+</Project>

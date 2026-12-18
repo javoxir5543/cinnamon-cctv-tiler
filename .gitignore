@@ -53,3 +53,13 @@ scratch/
 *.key
 credentials.json
 secrets.json
+
+# .NET / Windows port build output
+windows/bin/
+windows/obj/
+windows/tests/bin/
+windows/tests/obj/
+# Ship the prebuilt Windows executable in windows/dist/ for direct use.
+!windows/dist/
+windows/dist/*
+!windows/dist/CctvTiler.exe

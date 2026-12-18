@@ -269,3 +269,66 @@ msgstr "Added: %s"
 #, python-format
 msgid "Removed: %s"
 msgstr "Removed: %s"
+
+#: windows/MainForm.cs:129
+msgid "CCTV-style window tiling for Windows"
+msgstr "CCTV-style window tiling for Windows"
+
+#: windows/MainForm.cs:191
+msgid "These windows are never tiled automatically."
+msgstr "These windows are never tiled automatically."
+
+#: windows/MainForm.cs:209
+msgid "for example: chrome.exe, notepad, Chrome_WidgetWin_1"
+msgstr "for example: chrome.exe, notepad, Chrome_WidgetWin_1"
+
+#: windows/MainForm.cs:426
+msgid "Every window is resized to fit completely inside its tile."
+msgstr "Every window is resized to fit completely inside its tile."
+
+#: windows/MainForm.cs:427
+msgid "Every window fills its tile from edge to edge."
+msgstr "Every window fills its tile from edge to edge."
+
+#: windows/MainForm.cs:611
+#, python-format
+msgid "Settings file is corrupt; it was not changed: %s"
+msgstr "Settings file is corrupt; it was not changed: %s"
+
+#: windows/MainForm.cs:673
+msgid "Could not update the layout."
+msgstr "Could not update the layout."
+
+#: windows/MainForm.cs:789 windows/MainForm.cs:113
+#, python-format
+msgid "Could not read the settings file: %s"
+msgstr "Could not read the settings file: %s"
+
+#: windows/MainForm.cs:789
+msgid "The file was left untouched; fix or remove it, then restart CCTV Tiler."
+msgstr "The file was left untouched; fix or remove it, then restart CCTV Tiler."
+
+#: windows/MainForm.cs:809
+msgid "CCTV Tiler is still running in the notification area."
+msgstr "CCTV Tiler is still running in the notification area."
+
+#: windows/MainForm.cs:256 windows/MainForm.cs:562
+msgid "Open CCTV Tiler"
+msgstr "Open CCTV Tiler"
+
+#: windows/MainForm.cs:271 windows/MainForm.cs:569
+msgid "Exit"
+msgstr "Exit"
+
+#: windows/MainForm.cs:613
+#, python-format
+msgid "Could not write the settings file: %s"
+msgstr "Could not write the settings file: %s"
+
+#: windows/NewPresetDialog.cs:102
+msgid "Preset settings are corrupt; they were not changed."
+msgstr "Preset settings are corrupt; they were not changed."
+
+#: windows/Program.cs:29
+msgid "CCTV Tiler is already running — look for its icon in the notification area."
+msgstr "CCTV Tiler is already running — look for its icon in the notification area."

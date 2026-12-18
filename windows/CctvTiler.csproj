@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>5</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyName>CctvTiler</AssemblyName>
+    <RootNamespace>CctvTiler</RootNamespace>
+    <ApplicationIcon>cctv-tiler.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net40" Version="1.0.3" PrivateAssets="all" />
+    <Compile Remove="tests\**" />
+    <EmbeddedResource Include="..\po\uz.po" LogicalName="cctv-tiler.uz.po" />
+    <EmbeddedResource Include="..\po\ru.po" LogicalName="cctv-tiler.ru.po" />
+    <EmbeddedResource Include="cctv-tiler.ico" LogicalName="cctv-tiler.ico" />
+  </ItemGroup>
+</Project>
