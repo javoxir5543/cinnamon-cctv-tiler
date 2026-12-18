@@ -18,6 +18,9 @@ LAUNCHER="$BIN_DIR/$APP_ID"
 # fits inside its tile (the app's "Fit into tiles" switch).
 FIT_UUID="cctv-fit@local"
 FIT_DIR="$HOME/.local/share/cinnamon/extensions/$FIT_UUID"
+# Panel button that turns the fit extension on and off.
+FIT_APPLET_UUID="cctv-fit-toggle@local"
+FIT_APPLET_DIR="$HOME/.local/share/cinnamon/applets/$FIT_APPLET_UUID"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -44,9 +47,19 @@ items = [s.strip().strip("'\"") for s in raw.strip("[]").split(",") if s.strip()
 items = [e for e in items if e not in ("", "cctv-fit@local")]
 subprocess.run(["gsettings", "set", "org.cinnamon", "enabled-extensions",
                 "[" + ", ".join("'%s'" % e for e in items) + "]"])
+
+out = subprocess.run(["gsettings", "get", "org.cinnamon", "enabled-applets"],
+                     capture_output=True, text=True).stdout
+raw = out.strip()
+if raw.startswith("@as "):
+    raw = raw[4:].strip()
+applets = [s.strip().strip("'\"") for s in raw.strip("[]").split(",") if s.strip()]
+applets = [e for e in applets if e and "cctv-fit-toggle@local" not in e]
+subprocess.run(["gsettings", "set", "org.cinnamon", "enabled-applets",
+                "[" + ", ".join("'%s'" % e for e in applets) + "]"])
 PYEOF
     fi
-    rm -rf "$FIT_DIR"
+    rm -rf "$FIT_DIR" "$FIT_APPLET_DIR"
     rm -f  "$DESKTOP_FILE" "$LAUNCHER" "$DESKTOP_DIR/$APP_ID.desktop"
     rm -f  "$ICON_DIR/$APP_ID.png"
     rm -rf "$APP_DIR"
@@ -146,6 +159,60 @@ if [ -d "$HERE/fit-extension" ]; then
         printf '  \033[33m!\033[0m python3-xlib topilmadi — fit yoqilganda klik koordinatalari surilishi mumkin.\n'
         printf '    O'"'"'rnatish:  sudo apt install python3-xlib\n'
     fi
+fi
+
+# 4b) panel toggle button ("FIT ON / FIT OFF") ------------------------------
+if [ -d "$HERE/fit-applet" ]; then
+    mkdir -p "$FIT_APPLET_DIR"
+    install -m 644 "$HERE/fit-applet/metadata.json" "$FIT_APPLET_DIR/metadata.json"
+    install -m 644 "$HERE/fit-applet/applet.js" "$FIT_APPLET_DIR/applet.js"
+    ok "Panel tugmasi: $FIT_APPLET_DIR"
+fi
+
+# Add the panel button once, leaving the rest of the panel alone.
+if command -v gsettings >/dev/null 2>&1 && [ -f "$FIT_APPLET_DIR/applet.js" ]; then
+    python3 - <<'PYEOF' 2>/dev/null || true
+import subprocess
+
+APPLET_UUID = "cctv-fit-toggle@local"
+
+def get(key):
+    return subprocess.run(["gsettings", "get", "org.cinnamon", key],
+                          capture_output=True, text=True).stdout.strip()
+
+def parse_list(raw):
+    raw = raw.strip()
+    if raw.startswith("@as "):
+        raw = raw[4:].strip()
+    raw = raw.strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        raw = raw[1:-1]
+    return [s.strip().strip("'\"") for s in raw.split(",") if s.strip()]
+
+items = parse_list(get("enabled-applets"))
+if not any(APPLET_UUID in entry for entry in items):
+    next_id_raw = get("next-applet-id")
+    next_id = int(next_id_raw) if next_id_raw.isdigit() else 0
+    panel = "panel1"
+    right_orders = set()
+    for entry in items:
+        parts = entry.split(":")
+        if len(parts) >= 5:
+            panel = parts[0]
+            if parts[1] == "right":
+                try:
+                    right_orders.add(int(parts[2]))
+                except ValueError:
+                    pass
+    order = 0
+    while order in right_orders:
+        order += 1
+    items.append("%s:right:%d:%s:%d" % (panel, order, APPLET_UUID, next_id))
+    literal = "[" + ", ".join("'%s'" % e for e in items) + "]"
+    subprocess.run(["gsettings", "set", "org.cinnamon", "enabled-applets", literal])
+    subprocess.run(["gsettings", "set", "org.cinnamon", "next-applet-id", str(next_id + 1)])
+PYEOF
+    ok "Panelga FIT ON/OFF tugmasi qo'shildi"
 fi
 
 # 5) ishga tushiruvchi skript ----------------------------------------------

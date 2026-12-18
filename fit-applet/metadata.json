@@ -1,0 +1,7 @@
+{
+    "uuid": "cctv-fit-toggle@local",
+    "name": "CCTV Fit Toggle",
+    "description": "One-click panel button that turns CCTV Tiler's fit-to-tile mode on and off",
+    "icon": "zoom-fit-best-symbolic",
+    "max-instances": 1
+}

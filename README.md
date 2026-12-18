@@ -115,6 +115,10 @@ narrow tiles — nothing is cropped. Clicks, drags and the mouse wheel are route
 back to the window at the right coordinates, so a scaled window behaves like a
 normal one (single click, double-click, drag and scroll all work).
 
+The same switch sits on the Cinnamon panel: the **FIT ON / FIT OFF** button
+added by `install.sh` turns fit on or off in one click and always shows the
+current state.
+
 Fit needs the small companion Cinnamon extension **cctv-fit@local** (installed
 by `install.sh`) and the `python3-xlib` package for the input bridge:
 

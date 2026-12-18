@@ -120,6 +120,10 @@ g'ildiragi oynaga to'g'ri koordinatalar bilan uzatiladi, shu sababli
 kichraytirilgan oyna oddiy oyna kabi ishlaydi (bitta va ikki marta bosish,
 sudrash va aylantirish ishlaydi).
 
+Xuddi shu almashtirish Cinnamon panelida ham bor: `install.sh` qo'shadigan
+**FIT ON / FIT OFF** tugmasi bir bosishda yoqadi yoki o'chiradi va doim
+haqiqiy holatni ko'rsatadi.
+
 Buning uchun kichik yordamchi Cinnamon kengaytmasi **cctv-fit@local**
 (`install.sh` orqali o'rnatiladi) va kirish ko'prigi uchun `python3-xlib` paketi
 kerak:
