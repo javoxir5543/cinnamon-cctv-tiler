@@ -8,8 +8,8 @@
 
 [English](README.md) | [Русский](README.ru.md) | **O'zbekcha**
 
-Oynalarni qo'lda surishdan charchadingizmi? Kameralaringizni, terminallaringizni
-yoki dashboardlaringizni oching — ular avtomatik ravishda "bitta katta oyna +
+Oynalarni qo'lda surishdan charchadingizmi? Terminallaringizni yoki
+dashboardlaringizni oching — ular avtomatik ravishda "bitta katta oyna +
 kichiklari" ko'rinishidagi toza to'rga joylashadi.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

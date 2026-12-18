@@ -8,8 +8,8 @@
 
 **English** | [Русский](README.ru.md) | [O'zbekcha](README.uz.md)
 
-Stop juggling windows by hand. Open your cameras, terminals or dashboards and
-they snap into a clean master-and-slaves grid automatically.
+Stop juggling windows by hand. Open your terminals or dashboards and they snap
+into a clean master-and-slaves grid automatically.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
