@@ -4,7 +4,7 @@
 
 # Cinnamon CCTV Tiler
 
-**Простой графический интерфейс для раскладки окон в стиле CCTV на Linux Mint / Cinnamon.**
+**Простой графический интерфейс для раскладки окон в стиле CCTV на Linux-дистрибутивах с Cinnamon (Linux Mint, Ubuntu Cinnamon, Debian, Fedora, Arch…).**
 
 [English](README.md) | **Русский** | [O'zbekcha](README.uz.md)
 
@@ -14,7 +14,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 [![GTK 3](https://img.shields.io/badge/GTK-3.24-blue.svg)](https://www.gtk.org/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20Mint%20Cinnamon-orange.svg)](#требования)
+[![Platform](https://img.shields.io/badge/platform-Linux%20Cinnamon%206%2B-orange.svg)](#требования)
 
 </div>
 
@@ -174,12 +174,18 @@ install.bat
 
 | Компонент | Версия | Примечания |
 | --- | --- | --- |
-| Linux Mint (или любой рабочий стол Cinnamon) | Cinnamon 5.6+ | Сессия X11 |
-| Python | 3.8+ | Уже установлен в Mint |
-| PyGObject (GTK 3) | 3.24+ | Уже установлен в Mint |
+| Linux-дистрибутив с **Cinnamon** (Linux Mint, Ubuntu Cinnamon, Debian, Fedora Cinnamon Spin, Arch/Manjaro, openSUSE) | Cinnamon 6.0+ | Сессия X11; не GNOME, KDE, XFCE, MATE или Budgie |
+| Python | 3.8+ | Уже установлен в Mint или ставится из репозитория дистрибутива |
+| PyGObject (GTK 3) | 3.24+ | Уже установлен в Mint или ставится из репозитория дистрибутива |
 | [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Нужно установить заранее** |
 | `python3-xlib` | любая | Только для переключателя **Вписать в тайл** |
 | `gettext` | необязательно | Только для компиляции переводов |
+
+**Проверено на:** Linux Mint 22.3 Cinnamon (Cinnamon 6.6.9). Другие
+дистрибутивы с Cinnamon 6.0+ и установленным greenTile должны работать:
+приложение использует компоненты Cinnamon (`greenTile@carsteneu`, GSettings
+`org.cinnamon` и сопутствующие расширение/апплет `cctv-fit@local`), поэтому в
+GNOME, KDE Plasma, XFCE, MATE или Budgie оно не работает.
 
 Проверьте наличие Python и GTK:
 
@@ -192,6 +198,9 @@ python3 -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository impor
 ```bash
 sudo apt install python3-gi gir1.2-gtk-3.0
 ```
+
+Эта команда — для Debian/Ubuntu/Mint; в Fedora, Arch/Manjaro или openSUSE
+установите аналогичные пакеты PyGObject и GTK 3 штатным пакетным менеджером.
 
 ### Сначала установите greenTile
 

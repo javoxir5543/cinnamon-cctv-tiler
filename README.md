@@ -4,7 +4,7 @@
 
 # Cinnamon CCTV Tiler
 
-**A simple GUI for CCTV-style window tiling on Linux Mint / Cinnamon.**
+**A simple GUI for CCTV-style window tiling on Linux desktops with Cinnamon (Linux Mint, Ubuntu Cinnamon, Debian, Fedora, Arch…).**
 
 **English** | [Русский](README.ru.md) | [O'zbekcha](README.uz.md)
 
@@ -14,7 +14,7 @@ they snap into a clean master-and-slaves grid automatically.
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 [![GTK 3](https://img.shields.io/badge/GTK-3.24-blue.svg)](https://www.gtk.org/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20Mint%20Cinnamon-orange.svg)](#requirements)
+[![Platform](https://img.shields.io/badge/platform-Linux%20Cinnamon%206%2B-orange.svg)](#requirements)
 
 </div>
 
@@ -173,12 +173,18 @@ harness.
 
 | Component | Version | Notes |
 | --- | --- | --- |
-| Linux Mint (or any Cinnamon desktop) | Cinnamon 5.6+ | X11 session |
-| Python | 3.8+ | Preinstalled on Mint |
-| PyGObject (GTK 3) | 3.24+ | Preinstalled on Mint |
+| Linux desktop with **Cinnamon** (Linux Mint, Ubuntu Cinnamon, Debian, Fedora Cinnamon Spin, Arch/Manjaro, openSUSE) | Cinnamon 6.0+ | X11 session; not GNOME, KDE, XFCE, MATE or Budgie |
+| Python | 3.8+ | Preinstalled on Mint, or distro package |
+| PyGObject (GTK 3) | 3.24+ | Preinstalled on Mint, or distro package |
 | [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Must be installed first** |
 | `python3-xlib` | any | Only for the **Fit into tiles** switch |
 | `gettext` | optional | Only to compile translations |
+
+**Tested on:** Linux Mint 22.3 Cinnamon (Cinnamon 6.6.9). Other distributions
+with Cinnamon 6.0+ and greenTile installed should work: the app relies on
+Cinnamon-specific pieces (`greenTile@carsteneu`, `org.cinnamon` GSettings and
+the companion `cctv-fit@local` Cinnamon extension/applet), so it does not run
+on GNOME, KDE Plasma, XFCE, MATE or Budgie.
 
 Verify Python and GTK are present:
 
@@ -191,6 +197,10 @@ If that fails:
 ```bash
 sudo apt install python3-gi gir1.2-gtk-3.0
 ```
+
+That package command is for Debian/Ubuntu/Mint; on Fedora, Arch/Manjaro or
+openSUSE install the equivalent PyGObject and GTK 3 packages with your package
+manager.
 
 ### Installing greenTile first
 

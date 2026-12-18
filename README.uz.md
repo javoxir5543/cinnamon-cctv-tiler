@@ -4,7 +4,7 @@
 
 # Cinnamon CCTV Tiler
 
-**Linux Mint / Cinnamon uchun CCTV uslubidagi oyna tartibi uchun oddiy GUI.**
+**Cinnamon o'rnatilgan Linux tizimlarida (Linux Mint, Ubuntu Cinnamon, Debian, Fedora, Arch…) CCTV uslubidagi oyna tartibi uchun oddiy GUI.**
 
 [English](README.md) | [Русский](README.ru.md) | **O'zbekcha**
 
@@ -15,7 +15,7 @@ kichiklari" ko'rinishidagi toza to'rga joylashadi.
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 [![GTK 3](https://img.shields.io/badge/GTK-3.24-blue.svg)](https://www.gtk.org/)
-[![Platform](https://img.shields.io/badge/platform-Linux%20Mint%20Cinnamon-orange.svg)](#talablar)
+[![Platform](https://img.shields.io/badge/platform-Linux%20Cinnamon%206%2B-orange.svg)](#talablar)
 
 </div>
 
@@ -180,12 +180,18 @@ Tafsilotlar, cheklovlar va testlar [`windows/README.md`](windows/README.md) fayl
 
 | Komponent | Versiya | Izoh |
 | --- | --- | --- |
-| Linux Mint (yoki boshqa Cinnamon ish stoli) | Cinnamon 5.6+ | X11 seansi |
-| Python | 3.8+ | Mint'da o'rnatilgan |
-| PyGObject (GTK 3) | 3.24+ | Mint'da o'rnatilgan |
+| **Cinnamon** o'rnatilgan Linux distributivi (Linux Mint, Ubuntu Cinnamon, Debian, Fedora Cinnamon Spin, Arch/Manjaro, openSUSE) | Cinnamon 6.0+ | X11 seansi; GNOME, KDE, XFCE, MATE yoki Budgie emas |
+| Python | 3.8+ | Mint'da o'rnatilgan yoki distributiv paketidan |
+| PyGObject (GTK 3) | 3.24+ | Mint'da o'rnatilgan yoki distributiv paketidan |
 | [greenTile](https://github.com/carsteneu/greenTile) | 2.4+ | **Avval o'rnatilishi kerak** |
 | `python3-xlib` | har qanday | Faqat **Kafel ichiga sig'dirish** tugmasi uchun |
 | `gettext` | ixtiyoriy | Faqat tarjimalarni kompilyatsiya qilish uchun |
+
+**Sinovdan o'tkazilgan:** Linux Mint 22.3 Cinnamon (Cinnamon 6.6.9). Cinnamon
+6.0+ va greenTile o'rnatilgan boshqa distributivlar ham ishlashi kerak: ilova
+Cinnamon'ga xos qismlarga (`greenTile@carsteneu`, `org.cinnamon` GSettings va
+`cctv-fit@local` kengaytma/applet) tayanadi, shuning uchun GNOME, KDE Plasma,
+XFCE, MATE yoki Budgie'da ishlamaydi.
 
 Python va GTK mavjudligini tekshiring:
 
@@ -198,6 +204,9 @@ Agar xatolik bersa:
 ```bash
 sudo apt install python3-gi gir1.2-gtk-3.0
 ```
+
+Bu buyruq Debian/Ubuntu/Mint uchun; Fedora, Arch/Manjaro yoki openSUSE'da
+PyGObject va GTK 3'ning mos paketlarini o'z paket menejeringiz bilan o'rnating.
 
 ### Avval greenTile'ni o'rnating
 
