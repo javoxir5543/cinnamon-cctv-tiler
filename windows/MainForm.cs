@@ -80,10 +80,11 @@ namespace CctvTiler
             BuildTray();
             ApplyUiFromSettings();
 
+            _engine.Settings = _settings;
+            _engine.TickRequested += EngineTickSafe;
             _timer.Interval = 350;
             _timer.Tick += delegate { EngineTickSafe(); };
             _timer.Start();
-            _engine.Settings = _settings;
         }
 
         private void LoadInitialSettings()
@@ -315,12 +316,13 @@ namespace CctvTiler
                 int y = 12;
 
                 // Fit card
-                int fitH = 126;
+                int fitTextH = Math.Max(24, Ui.MeasureHeight(_lblFit.Text, _lblFit.Font, cardW - 28));
+                int fitH = 88 + fitTextH + 12;
                 _fitCard.Bounds = new Rectangle(x, y, cardW, fitH);
                 _lblFitTitle.Location = new Point(14, 12);
                 _lblFitState.Bounds = new Rectangle(cardW - 14 - 90, 12, 90, 22);
                 _btnFit.Bounds = new Rectangle(14, 38, cardW - 28, 44);
-                _lblFit.Bounds = new Rectangle(14, 88, cardW - 28, 32);
+                _lblFit.Bounds = new Rectangle(14, 88, cardW - 28, fitTextH);
                 y += fitH + 12;
 
                 // Power card
@@ -428,7 +430,7 @@ namespace CctvTiler
                 _lblFitState.Text = L.T(_settings.Fit ? "ON" : "OFF");
                 _lblFitState.ForeColor = _settings.Fit ? Ui.Green : Ui.GrayText;
                 _lblFit.Text = L.T(_settings.Fit
-                    ? "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
+                    ? "Fit ON shows a live preview of each window scaled into its tile. Click a preview to use that window."
                     : "Every window fills its tile from edge to edge.");
 
                 _btnPower.Enabled = edit;
@@ -842,6 +844,7 @@ namespace CctvTiler
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             _timer.Stop();
+            _engine.Shutdown();
             _timer.Dispose();
             if (_tray != null)
             {

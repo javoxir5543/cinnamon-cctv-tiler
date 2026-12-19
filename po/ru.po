@@ -332,6 +332,6 @@ msgstr "Настройки пресетов повреждены; они не и
 msgid "CCTV Tiler is already running — look for its icon in the notification area."
 msgstr "CCTV Tiler уже запущен — найдите его значок в области уведомлений."
 
-#: windows/MainForm.cs:431
-msgid "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
-msgstr "Каждое окно изменяет размер, чтобы поместиться в тайл. Windows не может масштабировать содержимое приложений."
+#: windows/MainForm.cs:433
+msgid "Fit ON shows a live preview of each window scaled into its tile. Click a preview to use that window."
+msgstr "Режим «Вписать в тайл» показывает живой предпросмотр каждого окна, уменьшенный в тайл. Нажмите на предпросмотр, чтобы работать с этим окном."

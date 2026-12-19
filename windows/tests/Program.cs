@@ -396,6 +396,13 @@ internal static class Program
         Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(959, 0, 2, 2)), 1, "drop centre on border goes right");
         Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(-500, 0, 100, 100)), -1, "drop centre outside slots");
         Eq(TilerCore.SlotIndexAtCenter(null, new IntRect(0, 0, 10, 10)), -1, "drop centre no slots");
+
+        // Preview drop hit-testing uses the same half-open slot rectangles.
+        Eq(TilerCore.SlotIndexAtPoint(slots, 0, 0), 0, "point top-left in left slot");
+        Eq(TilerCore.SlotIndexAtPoint(slots, 959, 1039), 0, "point bottom-right inside left slot");
+        Eq(TilerCore.SlotIndexAtPoint(slots, 960, 1040), -1, "point on right/bottom edge outside slots");
+        Eq(TilerCore.SlotIndexAtPoint(slots, 960, 0), 1, "point left edge in right slot");
+        Eq(TilerCore.SlotIndexAtPoint(null, 0, 0), -1, "point no slots");
     }
 
     // -- exclusions --------------------------------------------------------
@@ -780,8 +787,9 @@ internal static class Program
             Check(ru.ContainsKey("Settings file is corrupt; it was not changed: %s"), "ru new corrupt string");
             Check(!uz.ContainsKey(""), "header entry not stored as msgid");
             Check(ru["%d windows → %s"] == "%d окон → %s", "ru plural printf");
-            Check(uz.ContainsKey("Every window is resized to fit inside its tile. Windows cannot zoom app contents."),
-                "uz fit limitation note");
+            string fitMsg = "Fit ON shows a live preview of each window scaled into its tile. Click a preview to use that window.";
+            Check(uz.ContainsKey(fitMsg), "uz fit preview note");
+            Check(ru.ContainsKey(fitMsg), "ru fit preview note");
             Check(ru["Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns)."]
                 == "В каждой строке нужны числа от 1 до 4, например 2, 2 (не более 20 столбцов).", "ru multiline msgstr");
         }

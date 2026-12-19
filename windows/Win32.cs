@@ -45,6 +45,17 @@ namespace CctvTiler
             public uint dwFlags;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        public struct DWM_THUMBNAIL_PROPERTIES
+        {
+            public uint dwFlags;
+            public RECT rcDestination;
+            public RECT rcSource;
+            public byte opacity;
+            [MarshalAs(UnmanagedType.Bool)] public bool fVisible;
+            [MarshalAs(UnmanagedType.Bool)] public bool fSourceClientAreaOnly;
+        }
+
         private const int GWL_STYLE = -16;
         private const int GWL_EXSTYLE = -20;
         private const int WS_THICKFRAME = 0x00040000;
@@ -52,14 +63,24 @@ namespace CctvTiler
         private const int WS_EX_TOOLWINDOW = 0x00000080;
         private const int WS_EX_APPWINDOW = 0x00040000;
         private const uint GW_OWNER = 4;
+        private const uint GW_HWNDPREV = 3;
+        private const uint GA_ROOTOWNER = 3;
         private const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
         private const int DWMWA_CLOAKED = 14;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOZORDER = 0x0004;
         private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_SHOWWINDOW = 0x0040;
         private const uint SWP_NOOWNERZORDER = 0x0200;
+        private const int HWND_BOTTOM_VALUE = 1;
         private const uint MONITOR_DEFAULTTONEAREST = 2;
         private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
         private const int VK_LBUTTON = 0x01;
+        private const uint DWM_TNP_RECTDESTINATION = 0x0001;
+        private const uint DWM_TNP_OPACITY = 0x0004;
+        private const uint DWM_TNP_VISIBLE = 0x0008;
+        private const uint DWM_TNP_SOURCECLIENTAREAONLY = 0x0010;
 
         private static readonly HashSet<string> ShellClasses = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -114,8 +135,45 @@ namespace CctvTiler
         [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")]
         private static extern int DwmGetInt(IntPtr hwnd, int attr, out int value, int size);
 
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmIsCompositionEnabled(out int enabled);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmRegisterThumbnail(IntPtr dest, IntPtr source, out IntPtr thumb);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmUnregisterThumbnail(IntPtr thumb);
+
+        [DllImport("dwmapi.dll")]
+        private static extern int DwmUpdateThumbnailProperties(IntPtr thumb, ref DWM_THUMBNAIL_PROPERTIES props);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetFocus(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern void SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
+
+        [DllImport("user32.dll")]
+        private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool attach);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
         [DllImport("user32.dll")]
         private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
@@ -179,6 +237,126 @@ namespace CctvTiler
             return (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
         }
 
+        public static bool IsDwmCompositionEnabled()
+        {
+            try
+            {
+                int enabled;
+                return DwmIsCompositionEnabled(out enabled) == 0 && enabled != 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static IntPtr RegisterThumbnail(IntPtr destination, IntPtr source)
+        {
+            try
+            {
+                IntPtr thumb;
+                if (DwmRegisterThumbnail(destination, source, out thumb) == 0) return thumb;
+            }
+            catch
+            {
+                // composition unavailable (e.g. Windows 7 Basic theme)
+            }
+            return IntPtr.Zero;
+        }
+
+        public static void UnregisterThumbnail(IntPtr thumb)
+        {
+            if (thumb == IntPtr.Zero) return;
+            try { DwmUnregisterThumbnail(thumb); }
+            catch { }
+        }
+
+        public static void SetThumbnailRect(IntPtr thumb, int x, int y, int w, int h)
+        {
+            if (thumb == IntPtr.Zero) return;
+            try
+            {
+                DWM_THUMBNAIL_PROPERTIES props = new DWM_THUMBNAIL_PROPERTIES();
+                props.dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY
+                    | DWM_TNP_VISIBLE | DWM_TNP_SOURCECLIENTAREAONLY;
+                props.rcDestination = new RECT();
+                props.rcDestination.Left = x;
+                props.rcDestination.Top = y;
+                props.rcDestination.Right = x + Math.Max(1, w);
+                props.rcDestination.Bottom = y + Math.Max(1, h);
+                props.opacity = 255;
+                props.fVisible = true;
+                props.fSourceClientAreaOnly = false;
+                DwmUpdateThumbnailProperties(thumb, ref props);
+            }
+            catch { }
+        }
+
+        public static void SetThumbnailVisible(IntPtr thumb, bool visible)
+        {
+            if (thumb == IntPtr.Zero) return;
+            try
+            {
+                DWM_THUMBNAIL_PROPERTIES props = new DWM_THUMBNAIL_PROPERTIES();
+                props.dwFlags = DWM_TNP_VISIBLE;
+                props.fVisible = visible;
+                DwmUpdateThumbnailProperties(thumb, ref props);
+            }
+            catch { }
+        }
+
+        public static bool IsForegroundRelatedTo(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero) return false;
+            IntPtr fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return false;
+            if (fg == hwnd) return true;
+            IntPtr cur = fg;
+            for (int i = 0; i < 8; i++)
+            {
+                cur = GetWindow(cur, GW_OWNER);
+                if (cur == IntPtr.Zero) break;
+                if (cur == hwnd) return true;
+            }
+            return GetAncestor(fg, GA_ROOTOWNER) == hwnd;
+        }
+
+        public static bool ForceForeground(IntPtr hwnd)
+        {
+            if (!IsWindowAlive(hwnd) || IsIconic(hwnd)) return false;
+            if (SetForegroundWindow(hwnd)) return true;
+            IntPtr fg = GetForegroundWindow();
+            uint pid;
+            uint currentThread = GetCurrentThreadId();
+            uint fgThread = 0;
+            if (fg != IntPtr.Zero) fgThread = GetWindowThreadProcessId(fg, out pid);
+            uint targetThread = GetWindowThreadProcessId(hwnd, out pid);
+            bool attachedFg = false;
+            bool attachedTarget = false;
+            try
+            {
+                if (fgThread != 0 && fgThread != currentThread)
+                    attachedFg = AttachThreadInput(currentThread, fgThread, true);
+                if (targetThread != 0 && targetThread != currentThread)
+                    attachedTarget = AttachThreadInput(currentThread, targetThread, true);
+                BringWindowToTop(hwnd);
+                bool ok = SetForegroundWindow(hwnd);
+                try { SetFocus(hwnd); }
+                catch { }
+                if (!ok) SwitchToThisWindow(hwnd, true);
+                return IsForegroundRelatedTo(hwnd);
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (attachedTarget) AttachThreadInput(currentThread, targetThread, false);
+                if (attachedFg) AttachThreadInput(currentThread, fgThread, false);
+            }
+        }
+
         private static IntPtr GetWindowLongPtr(IntPtr hwnd, int index)
         {
             if (IntPtr.Size == 8) return GetWindowLongPtr64(hwnd, index);
@@ -225,19 +403,78 @@ namespace CctvTiler
         /// <summary>Places the visible frame (DWM extended bounds) on target.</summary>
         public static bool PlaceVisibleFrame(IntPtr hwnd, IntRect target)
         {
+            int x, y, w, h;
+            if (!VisibleFrameToWindow(hwnd, target, out x, out y, out w, out h)) return false;
+            return SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h,
+                SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
+
+        private static bool VisibleFrameToWindow(IntPtr hwnd, IntRect target, out int x, out int y, out int w, out int h)
+        {
+            x = y = w = h = 0;
             RECT wr, vis;
             if (!TryGetFrames(hwnd, out wr, out vis)) return false;
             int ml = vis.Left - wr.Left;
             int mt = vis.Top - wr.Top;
             int mr = wr.Right - vis.Right;
             int mb = wr.Bottom - vis.Bottom;
-            int x = target.X - ml;
-            int y = target.Y - mt;
-            int w = target.W + ml + mr;
-            int h = target.H + mt + mb;
+            x = target.X - ml;
+            y = target.Y - mt;
+            w = target.W + ml + mr;
+            h = target.H + mt + mb;
             if (w < 1) w = 1;
             if (h < 1) h = 1;
+            return true;
+        }
+
+        /// <summary>Places the visible frame on target directly below the preview overlay.</summary>
+        public static bool PlaceVisibleFrameBehind(IntPtr hwnd, IntRect target, IntPtr overlay)
+        {
+            if (overlay == IntPtr.Zero) return PlaceVisibleFrame(hwnd, target);
+            int x, y, w, h;
+            if (!VisibleFrameToWindow(hwnd, target, out x, out y, out w, out h)) return false;
+            return SetWindowPos(hwnd, overlay, x, y, w, h,
+                SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
+
+        /// <summary>
+        /// Places the visible frame on target at the top of the normal z-order, above
+        /// the preview overlay, without activating the window.
+        /// </summary>
+        public static bool PlaceVisibleFrameAboveOverlay(IntPtr hwnd, IntRect target, IntPtr overlay)
+        {
+            int x, y, w, h;
+            if (!VisibleFrameToWindow(hwnd, target, out x, out y, out w, out h)) return false;
             return SetWindowPos(hwnd, IntPtr.Zero, x, y, w, h,
+                SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
+
+        public static void PromoteAboveOverlay(IntPtr hwnd, IntPtr overlay)
+        {
+            if (hwnd == IntPtr.Zero) return;
+            if (!IsWindowAlive(hwnd)) return;
+            IntPtr after = IntPtr.Zero;
+            if (IsWindowAlive(overlay) && IsWindowVisible(overlay))
+            {
+                after = GetWindow(overlay, GW_HWNDPREV);
+                if (after == hwnd) return;
+            }
+            SetWindowPos(hwnd, after, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
+
+        /// <summary>Places the overlay at the bottom of the normal z-order, above the desktop.</summary>
+        public static bool PlaceWindowAtBottom(IntPtr hwnd, IntRect rect)
+        {
+            return SetWindowPos(hwnd, new IntPtr(HWND_BOTTOM_VALUE),
+                rect.X, rect.Y, Math.Max(1, rect.W), Math.Max(1, rect.H),
+                SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        }
+
+        public static bool MoveWindowNoZOrder(IntPtr hwnd, IntRect rect)
+        {
+            return SetWindowPos(hwnd, IntPtr.Zero,
+                rect.X, rect.Y, Math.Max(1, rect.W), Math.Max(1, rect.H),
                 SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
         }
 

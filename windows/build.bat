@@ -21,7 +21,7 @@ if not exist "dist" mkdir "dist"
   /resource:..\po\uz.po,cctv-tiler.uz.po ^
   /resource:..\po\ru.po,cctv-tiler.ru.po ^
   /resource:cctv-tiler.ico,cctv-tiler.ico ^
-  Program.cs TilerCore.cs Localization.cs Win32.cs TilingEngine.cs Ui.cs NewPresetDialog.cs MainForm.cs
+  Program.cs TilerCore.cs Localization.cs Win32.cs PreviewManager.cs TilingEngine.cs Ui.cs NewPresetDialog.cs MainForm.cs
 
 if errorlevel 1 (
     echo Build failed.

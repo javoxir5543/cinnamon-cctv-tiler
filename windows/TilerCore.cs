@@ -451,13 +451,18 @@ namespace CctvTiler
         /// <summary>Slot under the centre of a window frame, or -1 outside every slot.</summary>
         public static int SlotIndexAtCenter(List<IntRect> slots, IntRect frame)
         {
-            if (slots == null || frame.W < 1 || frame.H < 1) return -1;
-            int cx = frame.X + frame.W / 2;
-            int cy = frame.Y + frame.H / 2;
+            if (frame.W < 1 || frame.H < 1) return -1;
+            return SlotIndexAtPoint(slots, frame.X + frame.W / 2, frame.Y + frame.H / 2);
+        }
+
+        /// <summary>Slot containing a screen point, or -1 outside every slot.</summary>
+        public static int SlotIndexAtPoint(List<IntRect> slots, int x, int y)
+        {
+            if (slots == null) return -1;
             for (int i = 0; i < slots.Count; i++)
             {
                 IntRect slot = slots[i];
-                if (cx >= slot.X && cx < slot.Right && cy >= slot.Y && cy < slot.Bottom)
+                if (x >= slot.X && x < slot.Right && y >= slot.Y && y < slot.Bottom)
                     return i;
             }
             return -1;
