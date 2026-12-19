@@ -387,6 +387,15 @@ internal static class Program
         EqRect(TilerCore.FitRect(left, work, true), 0, 260, 960, 520, "contain 2-up left");
         EqRect(TilerCore.FitRect(new IntRect(960, 0, 960, 1040), work, true), 960, 260, 960, 520, "contain 2-up right");
         EqRect(TilerCore.FitRect(new IntRect(0, 0, 1920, 1040), work, true), 0, 0, 1920, 1040, "contain full area");
+
+        // Drag-to-swap picks the slot under the dropped window's centre.
+        List<IntRect> slots = TilerCore.Slots(TilerCore.DefaultSettings(), work, 2);
+        Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(100, 100, 400, 300)), 0, "drop centre in left slot");
+        Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(1200, 100, 400, 300)), 1, "drop centre in right slot");
+        Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(958, 0, 2, 2)), 0, "drop centre just left of border");
+        Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(959, 0, 2, 2)), 1, "drop centre on border goes right");
+        Eq(TilerCore.SlotIndexAtCenter(slots, new IntRect(-500, 0, 100, 100)), -1, "drop centre outside slots");
+        Eq(TilerCore.SlotIndexAtCenter(null, new IntRect(0, 0, 10, 10)), -1, "drop centre no slots");
     }
 
     // -- exclusions --------------------------------------------------------
@@ -771,6 +780,8 @@ internal static class Program
             Check(ru.ContainsKey("Settings file is corrupt; it was not changed: %s"), "ru new corrupt string");
             Check(!uz.ContainsKey(""), "header entry not stored as msgid");
             Check(ru["%d windows → %s"] == "%d окон → %s", "ru plural printf");
+            Check(uz.ContainsKey("Every window is resized to fit inside its tile. Windows cannot zoom app contents."),
+                "uz fit limitation note");
             Check(ru["Each row needs numbers from 1 to 4, e.g. 2, 2 (at most 20 columns)."]
                 == "В каждой строке нужны числа от 1 до 4, например 2, 2 (не более 20 столбцов).", "ru multiline msgstr");
         }

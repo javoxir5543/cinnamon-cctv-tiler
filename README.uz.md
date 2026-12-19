@@ -160,8 +160,9 @@ Windows uchun WinForms'dagi mahalliy versiya [`windows/`](windows/README.md)
 papkasida. U CCTV tartibining bir xil funksiyalarini — avtomatik joylashtirish,
 **Kafelga sig'dirish** (kompozitor masshtablash emas, oynalar o'lchamini
 o'zgartiradi), presetlar va **Tegmaslik kerak** istisnolar ro'yxati, bitta oynani
-joylashtirish hamda bildirishnomalar sohasidagi tugmalarni — Windows 7 (.NET
-Framework 4.x bilan), 8, 8.1, 10 va 11 uchun taqdim etadi. U Cinnamon va
+joylashtirish, sudrab boshqa kafelga tashlab joy almashtirish hamda
+bildirishnomalar sohasidagi tugmalarni — Windows 7 (.NET Framework 4.x bilan),
+8, 8.1, 10 va 11 uchun taqdim etadi. U Cinnamon va
 greenTile'ga bog'liq emas va o'z sozlamalarini
 `%APPDATA%\CCTV-Tiler\settings.json` faylida saqlaydi.
 

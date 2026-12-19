@@ -428,7 +428,7 @@ namespace CctvTiler
                 _lblFitState.Text = L.T(_settings.Fit ? "ON" : "OFF");
                 _lblFitState.ForeColor = _settings.Fit ? Ui.Green : Ui.GrayText;
                 _lblFit.Text = L.T(_settings.Fit
-                    ? "Every window is resized to fit completely inside its tile."
+                    ? "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
                     : "Every window fills its tile from edge to edge.");
 
                 _btnPower.Enabled = edit;

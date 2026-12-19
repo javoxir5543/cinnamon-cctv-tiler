@@ -45,6 +45,7 @@ shortcuts but keeps your settings in `%APPDATA%\CCTV-Tiler\settings.json`.
 | **Layout presets** | Same rules and geometry as greenTile: column stacks, optional column span weights, last matching `min` rule wins, `FillStacks` extends the last column or drops cells from the highest/rightmost column. Ships with **CCTV auto: 1 master + slaves** (the live default) and **Equal grid (4/6/8)**; **New preset…** creates custom 2–9 window layouts. |
 | **Never tile** | `Window class` matches a Win32 window class name or the process executable (with or without `.exe`); `Title contains` is a case-insensitive substring; `Application id` matches the process executable or Windows AUMID. |
 | **Lone window** | The default `singleWindowMode` is `center`: a lone window sits at 55.62 % of the work-area width and 90 % of its height, centred. With Fit ON it is contained in that centred slot (55.62 % of the work area in both axes, centred), matching the Linux fit extension. `fill` and `leave` modes are honoured if set in `settings.json`. |
+| **Drag to swap** | Drag a tiled window onto another tile and release: the two windows exchange places in the layout. Dropping it back in its own tile (or outside every tile) returns it to its slot. |
 | **Multi-monitor** | Windows are grouped by monitor and tiled independently inside each monitor's work area (`rcWork`, excluding the taskbar). |
 | **Tray** | Tray menu: Open CCTV Tiler, Fit into tiles (checked = ON), Automatic tiling (checked = ON), Exit. Closing the main window hides it to the tray. A single-instance mutex prevents duplicates. |
 | **Language** | English source strings plus Russian and Uzbek catalogues parsed from the embedded `po/ru.po` and `po/uz.po` resources, selected from `LANGUAGE` / `LC_ALL` / `LANG` / UI culture. |
@@ -57,7 +58,8 @@ shortcuts but keeps your settings in `%APPDATA%\CCTV-Tiler\settings.json`.
   cloaked, tool windows, owned dialogs/popups, shell/desktop windows and the
   tiler's own windows.
 - Skips placement while the left mouse button is held down, so it does not fight
-  a drag or resize.
+  a drag or resize. On release, a window dropped on another tile swaps its place
+  in the order with that window.
 - Window order is tracked per HWND with a stable sequence; a window already at
   its target rectangle (within 2 px) is not touched. Windows that refuse a size
   (minimum-size apps) are retried only after their frame/target changes or a

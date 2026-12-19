@@ -332,3 +332,7 @@ msgstr "Preset settings are corrupt; they were not changed."
 #: windows/Program.cs:29
 msgid "CCTV Tiler is already running — look for its icon in the notification area."
 msgstr "CCTV Tiler is already running — look for its icon in the notification area."
+
+#: windows/MainForm.cs:431
+msgid "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
+msgstr "Every window is resized to fit inside its tile. Windows cannot zoom app contents."

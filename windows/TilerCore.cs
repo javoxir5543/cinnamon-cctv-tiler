@@ -448,6 +448,21 @@ namespace CctvTiler
             return new IntRect(vx, vy, vw, vh);
         }
 
+        /// <summary>Slot under the centre of a window frame, or -1 outside every slot.</summary>
+        public static int SlotIndexAtCenter(List<IntRect> slots, IntRect frame)
+        {
+            if (slots == null || frame.W < 1 || frame.H < 1) return -1;
+            int cx = frame.X + frame.W / 2;
+            int cy = frame.Y + frame.H / 2;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                IntRect slot = slots[i];
+                if (cx >= slot.X && cx < slot.Right && cy >= slot.Y && cy < slot.Bottom)
+                    return i;
+            }
+            return -1;
+        }
+
         // -- exclusions ----------------------------------------------------
 
         public static List<Exclusion> CleanExclusions(IEnumerable<Exclusion> rows)

@@ -25,6 +25,8 @@ namespace CctvTiler
             public IntRect LastAttemptBefore;
             public long LastAttemptTick;
             public bool HasAttempt;
+            public IntRect LastPlaced;
+            public bool HasPlaced;
         }
 
         private readonly Dictionary<IntPtr, Track> _tracks = new Dictionary<IntPtr, Track>();
@@ -97,6 +99,9 @@ namespace CctvTiler
                 IntRect area = group[0].WorkArea;
                 List<IntRect> slots = TilerCore.Slots(s, area, group.Count);
                 if (slots.Count < group.Count) continue; // lone window left untouched
+                // A window the user dropped on another tile swaps places with it.
+                // Wait for the next tick so every window is placed in the new order.
+                if (TrySwapDragged(group, slots)) return;
                 for (int i = 0; i < group.Count; i++)
                 {
                     WindowSnapshot w = group[i];
@@ -108,6 +113,8 @@ namespace CctvTiler
                     {
                         track.LastAttemptTarget = target;
                         track.LastAttemptBefore = w.Frame;
+                        track.LastPlaced = target;
+                        track.HasPlaced = true;
                         track.HasAttempt = false;
                         continue;
                     }
@@ -127,9 +134,44 @@ namespace CctvTiler
                     track.LastAttemptBefore = w.Frame;
                     track.LastAttemptTick = TickCount;
                     track.HasAttempt = true;
+                    track.LastPlaced = target;
+                    track.HasPlaced = true;
                     if (Win32.IsWindowAlive(w.Hwnd)) Win32.PlaceVisibleFrame(w.Hwnd, target);
                 }
             }
+        }
+
+        /// <summary>
+        /// After a mouse drag, swap the dragged window's sequence with the window
+        /// whose slot now contains the dragged window's centre. Returns true when
+        /// a swap happened; the next tick re-enumerates and places the new order.
+        /// </summary>
+        private bool TrySwapDragged(List<WindowSnapshot> group, List<IntRect> slots)
+        {
+            for (int i = 0; i < group.Count; i++)
+            {
+                WindowSnapshot w = group[i];
+                Track track = _tracks[w.Hwnd];
+                if (!track.HasPlaced) continue;
+                // Only a moved frame is a drag; a layout change leaves the frame
+                // exactly where it was last placed.
+                if (Math.Abs(w.Frame.X - track.LastPlaced.X) <= 24
+                    && Math.Abs(w.Frame.Y - track.LastPlaced.Y) <= 24) continue;
+                int target = TilerCore.SlotIndexAtCenter(slots, w.Frame);
+                if (target < 0 || target >= group.Count || target == i) continue;
+
+                IntPtr other = group[target].Hwnd;
+                Track otherTrack = _tracks[other];
+                long seq = track.Seq;
+                track.Seq = otherTrack.Seq;
+                otherTrack.Seq = seq;
+                track.HasPlaced = false;
+                otherTrack.HasPlaced = false;
+                track.HasAttempt = false;
+                otherTrack.HasAttempt = false;
+                return true;
+            }
+            return false;
         }
     }
 }

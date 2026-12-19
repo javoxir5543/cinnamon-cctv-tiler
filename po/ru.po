@@ -331,3 +331,7 @@ msgstr "Настройки пресетов повреждены; они не и
 #: windows/Program.cs:29
 msgid "CCTV Tiler is already running — look for its icon in the notification area."
 msgstr "CCTV Tiler уже запущен — найдите его значок в области уведомлений."
+
+#: windows/MainForm.cs:431
+msgid "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
+msgstr "Каждое окно изменяет размер, чтобы поместиться в тайл. Windows не может масштабировать содержимое приложений."

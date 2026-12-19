@@ -333,3 +333,7 @@ msgstr "Preset sozlamalari buzilgan; ular o'zgartirilmadi."
 #: windows/Program.cs:29
 msgid "CCTV Tiler is already running — look for its icon in the notification area."
 msgstr "CCTV Tiler allaqachon ishlamoqda — uning belgisini bildirishnomalar sohasidan toping."
+
+#: windows/MainForm.cs:431
+msgid "Every window is resized to fit inside its tile. Windows cannot zoom app contents."
+msgstr "Har bir oyna kafelga sig'ishi uchun o'lchamini o'zgartiradi. Windows ilova ichidagi kontentni masshtablay olmaydi."
