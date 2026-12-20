@@ -74,15 +74,21 @@ if action == "install":
             n += 1
         target = "custom%d" % n
         ids.append(target)
-        gs("set", "org.cinnamon.desktop.keybindings", "custom-list", literal(ids))
     schema = BASE % target
     gs("set", schema, "name", name)
     gs("set", schema, "command", command)
     gs("set", schema, "binding", "['%s']" % binding)
+    # Cinnamon only reloads custom shortcuts when custom-list changes, so touch
+    # it with the same hidden dummy entry its own keyboard settings use.
+    if "__dummy__" in ids:
+        ids.remove("__dummy__")
+    else:
+        ids.append("__dummy__")
+    gs("set", "org.cinnamon.desktop.keybindings", "custom-list", literal(ids))
 else:
     if mine:
         gs("set", "org.cinnamon.desktop.keybindings", "custom-list",
-           literal([i for i in ids if i not in mine]))
+           literal([i for i in ids if i not in mine and i != "__dummy__"]))
         for id_ in mine:
             schema = BASE % id_
             for key in ("name", "command", "binding"):
