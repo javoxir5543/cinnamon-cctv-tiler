@@ -124,6 +124,17 @@ Xuddi shu almashtirish Cinnamon panelida ham bor: `install.sh` qo'shadigan
 **FIT ON / FIT OFF** tugmasi bir bosishda yoqadi yoki o'chiradi va doim
 haqiqiy holatni ko'rsatadi.
 
+Bundan tashqari «Kafelga sig'dirish»ni istalgan joyda
+<kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> tugmalari bilan (`install.sh`
+qo'shadi) yoki terminaldan almashtirish mumkin:
+
+```bash
+cinnamon-cctv-tiler --toggle-fit
+```
+
+Agar bu tugmalar band bo'lsa, uni Cinnamon'ning **Klaviatura → Qisqa yo'llar →
+Maxsus qisqa yo'llar** bo'limida o'zgartiring.
+
 Buning uchun kichik yordamchi Cinnamon kengaytmasi **cctv-fit@local**
 (`install.sh` orqali o'rnatiladi) va kirish ko'prigi uchun `python3-xlib` paketi
 kerak:
@@ -238,6 +249,8 @@ Hammasi shu. Skript:
 3. Tarjimalarni kompilyatsiya qiladi (`po/*.po` → `locale/*/LC_MESSAGES/*.mo`)
 4. `~/.local/bin/` papkasida `cinnamon-cctv-tiler` buyrug'ini yaratadi
 5. Ilovalar menyusiga va ish stoliga **CCTV Tiler** yorlig'ini qo'shadi
+6. Fit yordamchi kengaytmasi va paneldagi tugmani o'rnatadi hamda
+   **Super+Alt+F** tugmalarini «Kafelga sig'dirish»ni yoqish/o'chirishga biriktiradi
 
 **`sudo` talab qilinmaydi** — hamma narsa uy papkangizda qoladi.
 

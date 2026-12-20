@@ -658,6 +658,32 @@ def save_config(cfg):
     os.replace(tmp, CONFIG)
 
 
+def toggle_fit_cli():
+    """Toggle fit-to-tile from the terminal or a keyboard shortcut."""
+    if not fit_available():
+        msg = _("Companion extension is not installed")
+        notify(APP_NAME, msg)
+        print(msg, file=sys.stderr)
+        return 1
+    target = not fit_enabled()
+    ok, out = set_fit_extension(target)
+    if not ok:
+        msg = _("Error: %s") % out.strip()
+        notify(APP_NAME, msg)
+        print(msg, file=sys.stderr)
+        return 1
+    cfg = load_config()
+    cfg["fit"] = target
+    try:
+        save_config(cfg)
+    except Exception:
+        pass
+    msg = _("Fit to tile enabled") if target else _("Fit to tile disabled")
+    notify(APP_NAME, msg)
+    print(msg)
+    return 0
+
+
 # --------------------------------------------------------------------------
 # GUI
 # --------------------------------------------------------------------------
@@ -1241,7 +1267,10 @@ class CctvTiler(Gtk.Window):
         return False
 
 
-def main():
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if "--toggle-fit" in args:
+        return toggle_fit_cli()
     win = CctvTiler()
     win.show_all()
     win.lbl_empty.set_visible(not win.listbox.get_children())

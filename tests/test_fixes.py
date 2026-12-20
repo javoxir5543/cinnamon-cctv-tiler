@@ -8,7 +8,9 @@ real configuration is never touched. Exits non-zero if any fix regressed.
     python3 tests/test_fixes.py
 """
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -482,6 +484,71 @@ class FixTests(unittest.TestCase):
             src = fh.read()
         self.assertNotIn("windows.length < 2", src)
         self.assertIn("loneWindowTiled(settings)", src)
+
+
+    # -- L) CLI fit toggle / keyboard shortcut -----------------------------
+
+    def _run_toggle(self, available=True, enabled=False, set_ok=True):
+        """Run toggle_fit_cli with mocked gsettings and a throwaway config."""
+        state = {"on": enabled, "calls": [], "notes": []}
+        saved = (app.fit_available, app.fit_enabled, app.set_fit_extension,
+                 app.notify, app.CONFIG, app.CONFIG_DIR)
+        app.fit_available = lambda: available
+        app.fit_enabled = lambda: state["on"]
+
+        def fake_set(on):
+            state["calls"].append(on)
+            if not set_ok:
+                return False, "boom"
+            state["on"] = on
+            return True, ""
+
+        app.set_fit_extension = fake_set
+        app.notify = lambda title, body: state["notes"].append(body)
+        app.CONFIG = os.path.join(self.tmpdir, "config.json")
+        app.CONFIG_DIR = self.tmpdir
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = app.toggle_fit_cli()
+            cfg = app.load_config()
+        finally:
+            (app.fit_available, app.fit_enabled, app.set_fit_extension,
+             app.notify, app.CONFIG, app.CONFIG_DIR) = saved
+        return code, state, cfg, out.getvalue(), err.getvalue()
+
+    def test_toggle_fit_cli_flips_and_saves_state(self):
+        code, state, cfg, out, _err = self._run_toggle(enabled=False)
+        self.assertEqual(code, 0)
+        self.assertEqual(state["calls"], [True])
+        self.assertTrue(cfg["fit"])
+        self.assertEqual(len(state["notes"]), 1)
+        self.assertTrue(out.strip())
+
+        code, state, cfg, _out, _err = self._run_toggle(enabled=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(state["calls"], [False])
+        self.assertFalse(cfg["fit"])
+
+    def test_toggle_fit_cli_reports_failure(self):
+        code, state, _cfg, _out, err = self._run_toggle(set_ok=False)
+        self.assertEqual(code, 1)
+        self.assertIn("boom", err)
+        self.assertEqual(len(state["notes"]), 1)
+
+    def test_toggle_fit_cli_requires_the_extension(self):
+        code, state, _cfg, _out, err = self._run_toggle(available=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(state["calls"], [])
+        self.assertTrue(err.strip())
+
+    def test_main_dispatches_toggle_fit_without_opening_the_window(self):
+        original = app.toggle_fit_cli
+        app.toggle_fit_cli = lambda: 7
+        try:
+            self.assertEqual(app.main(["--toggle-fit"]), 7)
+        finally:
+            app.toggle_fit_cli = original
 
 
 if __name__ == "__main__":

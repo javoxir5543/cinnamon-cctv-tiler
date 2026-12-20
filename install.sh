@@ -21,6 +21,9 @@ FIT_DIR="$HOME/.local/share/cinnamon/extensions/$FIT_UUID"
 # Panel button that turns the fit extension on and off.
 FIT_APPLET_UUID="cctv-fit-toggle@local"
 FIT_APPLET_DIR="$HOME/.local/share/cinnamon/applets/$FIT_APPLET_UUID"
+# Cinnamon custom keyboard shortcut that runs `cinnamon-cctv-tiler --toggle-fit`.
+FIT_SHORTCUT_BINDING="<Super><Alt>f"
+FIT_SHORTCUT_NAME="CCTV Tiler: Fit toggle"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -29,6 +32,64 @@ DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 
 say() { printf '  %s\n' "$*"; }
 ok()  { printf '  \033[32m✓\033[0m %s\n' "$*"; }
+
+# Add or remove the Cinnamon custom keyboard shortcut for `--toggle-fit`.
+manage_fit_shortcut() {
+    python3 - "$1" "$LAUNCHER" "$FIT_SHORTCUT_BINDING" "$FIT_SHORTCUT_NAME" <<'PYEOF' 2>/dev/null || true
+import subprocess, sys
+
+action, launcher, binding, name = sys.argv[1:5]
+command = launcher + " --toggle-fit"
+BASE = ("org.cinnamon.desktop.keybindings.custom-keybinding:"
+        "/org/cinnamon/desktop/keybindings/custom-keybindings/%s/")
+
+def gs(*args):
+    return subprocess.run(["gsettings", *args], capture_output=True, text=True).stdout.strip()
+
+def parse_list(raw):
+    raw = raw.strip()
+    if raw.startswith("@as "):
+        raw = raw[4:].strip()
+    if raw.startswith("[") and raw.endswith("]"):
+        raw = raw[1:-1]
+    return [s.strip().strip("'\"") for s in raw.split(",") if s.strip()]
+
+def literal(items):
+    return "[" + ", ".join("'%s'" % i for i in items) + "]"
+
+ids = parse_list(gs("get", "org.cinnamon.desktop.keybindings", "custom-list"))
+mine = []
+for id_ in ids:
+    schema = BASE % id_
+    cmd = gs("get", schema, "command").strip("'\"")
+    nm = gs("get", schema, "name").strip("'\"")
+    if cmd == command or nm == name:
+        mine.append(id_)
+
+if action == "install":
+    target = mine[0] if mine else None
+    if target is None:
+        n = 0
+        while ("custom%d" % n) in ids:
+            n += 1
+        target = "custom%d" % n
+        ids.append(target)
+        gs("set", "org.cinnamon.desktop.keybindings", "custom-list", literal(ids))
+    schema = BASE % target
+    gs("set", schema, "name", name)
+    gs("set", schema, "command", command)
+    gs("set", schema, "binding", "['%s']" % binding)
+else:
+    if mine:
+        gs("set", "org.cinnamon.desktop.keybindings", "custom-list",
+           literal([i for i in ids if i not in mine]))
+        for id_ in mine:
+            schema = BASE % id_
+            for key in ("name", "command", "binding"):
+                subprocess.run(["gsettings", "reset", schema, key],
+                               capture_output=True, text=True)
+PYEOF
+}
 
 # --------------------------------------------------------------------------
 
@@ -58,6 +119,7 @@ applets = [e for e in applets if e and "cctv-fit-toggle@local" not in e]
 subprocess.run(["gsettings", "set", "org.cinnamon", "enabled-applets",
                 "[" + ", ".join("'%s'" % e for e in applets) + "]"])
 PYEOF
+        manage_fit_shortcut remove
     fi
     rm -rf "$FIT_DIR" "$FIT_APPLET_DIR"
     rm -f  "$DESKTOP_FILE" "$LAUNCHER" "$DESKTOP_DIR/$APP_ID.desktop"
@@ -213,6 +275,12 @@ if not any(APPLET_UUID in entry for entry in items):
     subprocess.run(["gsettings", "set", "org.cinnamon", "next-applet-id", str(next_id + 1)])
 PYEOF
     ok "Panelga FIT ON/OFF tugmasi qo'shildi"
+fi
+
+# 4c) keyboard shortcut: Super+Alt+F toggles Fit from anywhere --------------
+if command -v gsettings >/dev/null 2>&1; then
+    manage_fit_shortcut install
+    ok "Klaviatura tugmasi: $FIT_SHORTCUT_BINDING (Fit yoqish/o'chirish)"
 fi
 
 # 5) ishga tushiruvchi skript ----------------------------------------------

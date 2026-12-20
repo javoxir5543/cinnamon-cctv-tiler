@@ -119,6 +119,16 @@ The same switch sits on the Cinnamon panel: the **FIT ON / FIT OFF** button
 added by `install.sh` turns fit on or off in one click and always shows the
 current state.
 
+You can also toggle Fit from anywhere with <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>
+(added by `install.sh`), or from a terminal:
+
+```bash
+cinnamon-cctv-tiler --toggle-fit
+```
+
+If the shortcut conflicts with another key, change it in Cinnamon's
+**Keyboard → Shortcuts → Custom Shortcuts**.
+
 Fit needs the small companion Cinnamon extension **cctv-fit@local** (installed
 by `install.sh`) and the `python3-xlib` package for the input bridge:
 
@@ -232,6 +242,8 @@ That is the whole thing. The script:
 3. Compiles the translations (`po/*.po` → `locale/*/LC_MESSAGES/*.mo`)
 4. Creates the `cinnamon-cctv-tiler` command in `~/.local/bin/`
 5. Adds a **CCTV Tiler** launcher to your applications menu and desktop
+6. Installs the Fit companion extension and panel button, and binds
+   **Super+Alt+F** to toggle Fit into tiles
 
 **No `sudo` required** — everything stays inside your home directory.
 
